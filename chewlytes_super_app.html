@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ChewLytes Super App — Pocket Fuel, Coach & D2C Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            appBg: '#0A0E17',
+            cardBg: '#131926',
+            cardAlt: '#1A2438',
+            borderDark: '#1E293B',
+            lime: '#A3FF12',
+            cyan: '#00D4FF',
+            amberGold: '#F59E0B',
+            orange: '#FF6B00',
+            magenta: '#E11D74',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { background: #04060B; font-family: 'Inter', sans-serif; color: #FFFFFF; }
+    .app-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .app-scroll::-webkit-scrollbar-track { background: transparent; }
+    .app-scroll::-webkit-scrollbar-thumb { background: #26334D; border-radius: 9999px; }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen w-full flex items-center justify-center sm:p-4">
+
+  <!-- Hidden File Inputs for Profile Photo -->
+  <input id="inputCameraPhoto" type="file" accept="image/*" capture="user" class="hidden" onchange="handlePhotoUpload(event)" />
+  <input id="inputGalleryPhoto" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+
+  <!-- Mobile-First App Shell -->
+  <div class="relative w-full h-screen sm:w-[440px] sm:h-[880px] sm:max-h-[96vh] bg-appBg sm:rounded-[38px] sm:border-[7px] sm:border-borderDark shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col">
+
+    <!-- Toast Container -->
+    <div id="toastBox" class="fixed sm:absolute top-4 left-1/2 -translate-x-1/2 z-[150] w-[92%] max-w-[390px] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- ==================== 1. AUTH GATE ==================== -->
+    <div id="authGate" class="absolute inset-0 z-[100] bg-appBg flex flex-col justify-between p-6 overflow-y-auto app-scroll">
+      <div class="space-y-5 pt-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lime to-cyan flex items-center justify-center text-appBg shadow-lg shadow-lime/25">
+            <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-black tracking-tight leading-none">Chew<span class="text-lime">Lytes</span></h1>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Pocket Fuel. Zero Water. Instant Hydration.</p>
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <h2 id="authTitle" class="text-xl font-black">Create your account</h2>
+          <p class="text-xs text-slate-400">Unlock 1:1 city coaching, QR bottle rewards &amp; fast D2C refills.</p>
+        </div>
+
+        <!-- Phone No. / Email Method Toggle -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-cardBg rounded-2xl border border-borderDark">
+          <button type="button" id="authMethod-phone" onclick="setAuthMethod('phone')" class="py-2 rounded-xl text-xs font-black bg-lime text-appBg transition">Phone No.</button>
+          <button type="button" id="authMethod-email" onclick="setAuthMethod('email')" class="py-2 rounded-xl text-xs font-bold text-slate-400 transition">Email</button>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+          <div id="authNameWrap">
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Full Name</label>
+            <input id="authNameInput" type="text" placeholder="Devansh Chauhan" class="w-full bg-cardBg border border-borderDark rounded-xl px-3.5 py-3 text-xs font-semibold outline-none focus:border-lime" />
+          </div>
+
+          <div id="authPhoneWrap" class="space-y-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Phone No. (10-digit)</label>
+              <input id="authPhoneInput" type="tel" maxlength="10" oninput="handlePhoneInput()" placeholder="9876543210" class="w-full bg-cardBg border border-borderDark rounded-xl px-3.5 py-3 text-xs font-semibold outline-none focus:border-lime" />
+            </div>
+
+            <!-- Auto-revealed 4-Digit Demo OTP Section -->
+            <div id="otpSection" class="hidden space-y-1.5 bg-cardBg/80 border border-lime/40 rounded-2xl p-3">
+              <div class="flex items-center justify-between">
+                <label for="authOtpInput" class="text-[11px] font-bold text-lime">Enter 4-Digit OTP</label>
+                <button type="button" onclick="sendDemoOtp()" class="text-[10px] font-bold text-cyan underline">Resend OTP</button>
+              </div>
+              <input id="authOtpInput" type="text" maxlength="4" placeholder="XXXX" class="w-full bg-appBg border border-lime/60 rounded-xl px-3 py-2.5 text-sm font-black tracking-[0.4em] text-center outline-none focus:border-lime" />
+              <p id="otpHint" class="text-[11px] text-slate-300 font-medium"></p>
+            </div>
+          </div>
+
+          <div id="authEmailWrap" class="hidden space-y-2.5">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Email Address / Coach ID</label>
+              <input id="authEmailInput" type="text" placeholder="you@example.com or COACH-ROHAN" class="w-full bg-cardBg border border-borderDark rounded-xl px-3.5 py-3 text-xs font-semibold outline-none focus:border-lime" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Password</label>
+              <input id="authPassInput" type="password" placeholder="••••••••" class="w-full bg-cardBg border border-borderDark rounded-xl px-3.5 py-3 text-xs font-semibold outline-none focus:border-lime" />
+            </div>
+          </div>
+
+          <button id="authSubmitBtn" type="submit" class="w-full py-3.5 rounded-2xl bg-lime text-appBg font-extrabold text-sm hover:brightness-110 active:scale-[0.98] transition">Sign Up &amp; Continue</button>
+        </form>
+
+        <button type="button" onclick="toggleAuthMode()" id="authToggleText" class="w-full text-center text-xs font-semibold text-slate-300 hover:text-lime transition">
+          Already have an account? <span class="text-lime font-bold underline">Log In</span>
+        </button>
+      </div>
+
+      <div class="pt-5 space-y-2">
+        <div class="flex items-center gap-3 text-[10px] text-slate-500">
+          <span class="flex-1 h-px bg-borderDark"></span><span>FOR LIVE STAGE DEMO</span><span class="flex-1 h-px bg-borderDark"></span>
+        </div>
+        <button type="button" onclick="quickDemoLogin()" class="w-full py-3 rounded-2xl bg-cardBg border border-cyan/40 text-cyan font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-cyan/10 active:scale-[0.98] transition">
+          ⚡ Quick Demo Login (Devansh Chauhan)
+        </button>
+        <button type="button" onclick="quickCoachLogin()" class="w-full py-3 rounded-2xl bg-cardBg border border-lime/40 text-lime font-extrabold text-xs flex items-center justify-center gap-2 hover:bg-lime/10 active:scale-[0.98] transition">
+          🏋️ Coach Login (COACH-ROHAN)
+        </button>
+        <p class="text-[10px] text-slate-500 text-center">Use <span class="text-slate-300 font-bold">COACH-ROHAN</span> or <span class="text-slate-300 font-bold">coach@chewlytes.in</span> to unlock Coach View</p>
+      </div>
+    </div>
+
+    <!-- ==================== 2. TOP HEADER ==================== -->
+    <header class="px-4 pt-3.5 pb-2.5 bg-appBg/95 backdrop-blur border-b border-borderDark shrink-0 z-20 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-lime to-cyan flex items-center justify-center text-appBg shadow-md shadow-lime/20 shrink-0">
+          <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-black tracking-tight leading-none">Chew<span class="text-lime">Lytes</span></h1>
+          <p id="headerUserGreeting" class="text-[10px] text-slate-400 font-medium truncate mt-0.5">Hi, Devansh Chauhan</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="switchTab('profile')" class="flex items-center gap-1 bg-amberGold/15 border border-amberGold/40 px-2.5 py-1.5 rounded-full active:scale-95 transition">
+          <span class="text-[11px]">🪙</span>
+          <span id="headerCoins" class="text-[11px] font-black text-amberGold">150</span>
+        </button>
+        <button onclick="openCartDrawer()" class="relative w-8 h-8 rounded-full bg-cardBg border border-borderDark flex items-center justify-center text-xs active:scale-95 transition" title="Cart">
+          <span>🛒</span>
+          <span id="cartBadgeCount" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-lime text-appBg text-[9px] font-black flex items-center justify-center">0</span>
+        </button>
+        <button onclick="switchTab('profile')" id="headerAvatarBtn" class="w-8 h-8 rounded-full bg-lime text-appBg text-[10px] font-black overflow-hidden border border-lime/60 flex items-center justify-center shrink-0 active:scale-95 transition">DC</button>
+      </div>
+    </header>
+
+    <!-- Permanent Welcome Banner (strictly 'Welcome', no close button) -->
+    <div id="welcomeBanner" class="hidden mx-4 mt-2.5 rounded-2xl p-3 bg-gradient-to-r from-lime/20 via-cardBg to-cyan/15 border border-lime/45 flex items-center justify-between gap-2 fade-in shrink-0">
+      <div class="min-w-0">
+        <p id="welcomeBannerText" class="text-xs font-extrabold text-lime leading-snug">Welcome, Devansh Chauhan!</p>
+        <p class="text-[10px] text-slate-300 mt-0.5">Your daily ChewLytes streak &amp; coach tracker are active.</p>
+      </div>
+      <span class="text-lg shrink-0">🔥</span>
+    </div>
+
+    <!-- Membership Expiry Reminder Banner -->
+    <div id="expiryBanner" class="hidden mx-4 mt-2 rounded-2xl p-3 bg-gradient-to-r from-red-500/25 via-amberGold/15 to-red-500/15 border border-red-500/60 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <p class="text-[11px] font-black text-red-300 leading-tight">⚠️ Membership Expired — Renew Now</p>
+        <p class="text-[10px] text-slate-200 mt-0.5">Your coaching &amp; refill perks have paused.</p>
+      </div>
+      <button onclick="openRenewFlow()" class="px-3 py-1.5 rounded-xl bg-red-500 text-white text-[10px] font-black shrink-0 active:scale-95 transition">Renew Now</button>
+    </div>
+
+    <!-- ==================== SCROLLABLE MAIN AREA ==================== -->
+    <main class="flex-1 overflow-y-auto app-scroll px-4 py-3.5 pb-24">
+
+      <!-- ==================== TAB 1: SHOP ==================== -->
+      <section id="tab-shop" class="space-y-4 fade-in">
+        <!-- Festival Offer Banner + Upcoming Makar Sankranti Card -->
+        <div class="space-y-2.5">
+          <div class="rounded-3xl p-4 border border-lime/40 bg-gradient-to-br from-[#13241C] via-cardBg to-[#112236] space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="festTag" class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-lime text-appBg">Live Offer</span>
+                <h2 id="festTitle" class="text-base font-black mt-1.5 leading-tight">New Year Special Offer</h2>
+                <p id="festDesc" class="text-[11px] text-slate-300 mt-0.5">Flat 15% OFF on bottles &amp; hampers with code NEWYEAR2027.</p>
+              </div>
+              <span id="festEmoji" class="text-3xl">🎉</span>
+            </div>
+            <div class="flex items-center justify-between bg-appBg/80 rounded-xl px-3 py-2 border border-borderDark">
+              <span class="text-xs font-extrabold tracking-widest text-lime" id="festCode">NEWYEAR2027</span>
+              <button onclick="copyFestivalCode()" class="px-3 py-1 rounded-lg bg-lime text-appBg text-[10px] font-black active:scale-95 transition">Copy Code</button>
+            </div>
+          </div>
+
+          <div id="upcomingOfferCard" class="rounded-2xl p-3 bg-gradient-to-r from-amberGold/15 via-cardBg to-orange/15 border border-amberGold/40 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amberGold/20 text-amberGold">Upcoming Offer • 14 January 2027</span>
+              <p class="text-xs font-black text-white mt-1">🪁 Makar Sankranti Hydration Offer</p>
+              <p class="text-[10px] text-slate-300">Flat 20% OFF on bottles &amp; hampers • Code: <strong class="text-amberGold">SANKRANTI27</strong></p>
+            </div>
+            <span class="text-2xl shrink-0">🪁</span>
+          </div>
+        </div>
+
+        <!-- 3 Bottles -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black">Pocket Fuel Bottles</h3>
+            <span class="text-[10px] text-slate-400">60 Tablets / Bottle (30 Servings)</span>
+          </div>
+          <div id="productsGrid" class="space-y-3"></div>
+        </div>
+
+        <!-- Gift Hampers -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black">🎁 Gift Hampers &amp; Combos</h3>
+            <span class="text-[10px] text-lime font-bold">Save up to 25%</span>
+          </div>
+          <div id="hampersGrid" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Nearby Store Locator -->
+        <div class="space-y-2.5 pt-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black">📍 Nearby Stores</h3>
+            <select id="storeCityFilter" onchange="renderStores()" class="bg-cardBg border border-borderDark rounded-lg px-2 py-1 text-[10px] font-bold text-white outline-none focus:border-lime">
+              <option value="All">All Cities</option>
+              <option value="Bahadrabad">Bahadrabad</option>
+              <option value="Saharanpur">Saharanpur</option>
+              <option value="Haridwar">Haridwar</option>
+              <option value="Delhi-NCR">Delhi-NCR</option>
+              <option value="Dehradun">Dehradun</option>
+            </select>
+          </div>
+          <div id="storesList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: COACH MODULE ==================== -->
+      <section id="tab-coach" class="hidden space-y-4 fade-in">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-black leading-tight">1:1 Coach Hub</h2>
+            <p class="text-[10px] text-slate-400">Climate-matched coaching &amp; tracking</p>
+          </div>
+          <!-- ONLY visible when logged in as Coach (COACH-ROHAN) -->
+          <div id="coachRoleToggleWrap" class="hidden bg-cardBg p-1 rounded-full border border-borderDark flex items-center gap-0.5 shrink-0">
+            <button id="cmRole-user" onclick="setCoachRole('user')" class="px-2.5 py-1 rounded-full text-[10px] font-black bg-lime text-appBg transition">User View</button>
+            <button id="cmRole-coach" onclick="setCoachRole('coach')" class="px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-400 hover:text-white transition">Coach View</button>
+          </div>
+        </div>
+
+        <!-- User View Sub-Tabs -->
+        <div id="cmUserNav" class="grid grid-cols-3 gap-1 p-1 bg-cardBg rounded-2xl border border-borderDark">
+          <button id="cmSub-dashboard" onclick="switchCoachSubTab('dashboard')" class="py-2 rounded-xl text-[10px] font-black bg-lime text-appBg transition">My Tracker</button>
+          <button id="cmSub-find" onclick="switchCoachSubTab('find')" class="py-2 rounded-xl text-[10px] font-bold text-slate-400 transition">Find Coach</button>
+          <button id="cmSub-profile" onclick="switchCoachSubTab('profile')" class="py-2 rounded-xl text-[10px] font-bold text-slate-400 transition">Profile &amp; Plans</button>
+        </div>
+
+        <!-- SUB-TAB 1: MY TRACKER -->
+        <div id="cmPane-dashboard" class="space-y-4">
+          <div class="bg-gradient-to-r from-cardAlt to-cardBg rounded-3xl p-4 border border-lime/35 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="trackerCoachInitials" class="w-11 h-11 rounded-2xl bg-lime/15 border border-lime/40 text-lime font-black text-xs flex items-center justify-center shrink-0">RN</div>
+              <div class="min-w-0">
+                <p id="trackerCoachName" class="text-sm font-black truncate">Your Coach: Rohan Negi</p>
+                <p id="trackerCoachMeta" class="text-[10px] text-slate-400 truncate">Dehradun • Basic (QR Unlock)</p>
+              </div>
+            </div>
+            <button onclick="switchCoachSubTab('find')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold shrink-0">Change</button>
+          </div>
+
+          <!-- Smart Humidity Alert -->
+          <div class="rounded-2xl p-3 bg-gradient-to-r from-orange/20 to-amber-500/10 border border-orange/40 flex items-start gap-2.5">
+            <span class="text-lg">🥵</span>
+            <div>
+              <p class="text-[9px] font-black uppercase tracking-wider text-orange">Smart Humidity Alert • <span id="trackerCityLabel">Dehradun</span></p>
+              <p class="text-[11px] text-slate-100 mt-0.5">High humidity today: Your coach suggests <strong>+1 extra ChewLytes tablet</strong> post-workout.</p>
+            </div>
+          </div>
+
+          <!-- Today's Water & Chewables Logger -->
+          <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-black">Today's Live Tracker</h3>
+              <span class="px-2 py-0.5 rounded-full bg-orange/15 text-orange text-[10px] font-black">🔥 <span id="trackerStreak">6</span> Day Streak</span>
+            </div>
+            <div class="bg-appBg rounded-2xl p-3 border border-borderDark space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold">💧 Water: <span id="cmWaterCur" class="text-cyan">2.4</span>L / <span id="cmWaterGoal">3.1</span>L</span>
+                <button onclick="cmAddWater()" class="px-3 py-1 rounded-xl bg-cyan text-appBg text-[11px] font-black active:scale-95 transition">+250ml</button>
+              </div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden"><div id="cmWaterBar" class="h-full bg-gradient-to-r from-cyan to-lime rounded-full transition-all" style="width:77%"></div></div>
+            </div>
+            <div class="bg-appBg rounded-2xl p-3 border border-borderDark flex items-center justify-between">
+              <span class="text-xs font-bold">⚡ Chewables: <span id="cmChewCur" class="text-lime">1</span> / 2 Taken</span>
+              <button onclick="cmLogChew()" class="px-3 py-1 rounded-xl bg-lime text-appBg text-[11px] font-black active:scale-95 transition">Log Chewable</button>
+            </div>
+          </div>
+
+          <!-- Interactive Daily Water Target by Body Weight -->
+          <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-xs font-black uppercase tracking-wider text-cyan">Daily Water Target by Body Weight</h3>
+                <p class="text-[10px] text-slate-400">Tap your range to sync goal &amp; Profile</p>
+              </div>
+              <span id="selectedWeightBadge" class="text-[10px] font-black px-2.5 py-1 rounded-full bg-lime/15 border border-lime/40 text-lime shrink-0">70 – 75 kg</span>
+            </div>
+            <div id="waterGuideList" class="grid grid-cols-1 gap-1.5 max-h-60 overflow-y-auto app-scroll pr-0.5"></div>
+            <p class="text-[10px] text-slate-300 bg-appBg rounded-xl p-2.5 border border-borderDark leading-relaxed">
+              💡 Add +350–500 ml per 30 min of intense workout and 1–2 ChewLytes tablets when sweating heavily.
+            </p>
+          </div>
+
+          <!-- Dynamic Daily Coach Note (28 unique rotating notes) -->
+          <div class="bg-gradient-to-br from-cardAlt to-cardBg rounded-3xl p-4 border border-cyan/30 space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-[10px] font-black uppercase tracking-wider text-cyan">Daily Note • <span id="noteCoachName">Rohan Negi</span></p>
+              <span id="dailyNoteDayBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-cyan/15 text-cyan">Day 1 / 28</span>
+            </div>
+            <p id="dailyNoteDate" class="text-[10px] text-slate-400 font-medium"></p>
+            <p id="dailyNoteText" class="text-xs text-slate-100 leading-relaxed bg-appBg/60 rounded-2xl p-3 border border-borderDark"></p>
+          </div>
+
+          <!-- Quick Action Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openCoachChat()" class="py-3 px-2 rounded-2xl bg-cardBg border border-lime/40 text-lime text-[11px] font-extrabold active:scale-95 transition">
+              💬 <span id="trackerChatBtnText">Chat with Coach</span>
+            </button>
+            <button onclick="openCallModal(getAssignedCoach().name)" class="py-3 px-2 rounded-2xl bg-cardBg border border-cyan/40 text-cyan text-[11px] font-extrabold active:scale-95 transition">
+              📅 Book Call
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 2: FIND COACH -->
+        <div id="cmPane-find" class="hidden space-y-3">
+          <div class="flex gap-2">
+            <input id="cmSearch" type="text" oninput="renderCoachDirectory()" placeholder="Search city or gym (Saharanpur, Delhi...)" class="flex-1 bg-cardBg border border-borderDark rounded-2xl px-3.5 py-2.5 text-xs font-semibold outline-none focus:border-lime placeholder-slate-500" />
+            <button onclick="cmAutoDetectCity()" class="px-3 rounded-2xl bg-cyan/15 border border-cyan/40 text-cyan text-[10px] font-extrabold shrink-0">📍 Detect</button>
+          </div>
+          <div id="cmSpecialtyChips" class="flex gap-1.5 overflow-x-auto app-scroll pb-1"></div>
+          <div id="cmCoachesList" class="space-y-3"></div>
+        </div>
+
+        <!-- SUB-TAB 3: COACH PROFILE & UNIQUE MEMBERSHIP RATES -->
+        <div id="cmPane-profile" class="hidden space-y-4">
+          <div id="cmProfileCard" class="space-y-3"></div>
+          <div id="cmMembershipCards" class="space-y-2.5"></div>
+        </div>
+
+        <!-- COACH PORTAL (ONLY VISIBLE IN COACH LOGIN) -->
+        <div id="cmPane-portal" class="hidden space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-cardBg rounded-2xl p-3 border border-borderDark"><p class="text-[10px] text-slate-400">Active Clients</p><p class="text-xl font-black mt-0.5">24</p></div>
+            <div class="bg-cardBg rounded-2xl p-3 border border-borderDark"><p class="text-[10px] text-slate-400">Total Earnings</p><p class="text-xl font-black text-lime mt-0.5">₹38,400</p></div>
+            <div class="bg-cardBg rounded-2xl p-3 border border-borderDark"><p class="text-[10px] text-slate-400">Pending Check-ins</p><p class="text-xl font-black text-cyan mt-0.5">5</p></div>
+            <div class="bg-cardBg rounded-2xl p-3 border border-red-500/40 bg-red-500/5"><p class="text-[10px] text-red-300">Red-Flag Alerts</p><p class="text-xl font-black text-red-400 mt-0.5">2</p></div>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-300">Active Clients (Streaks &amp; Alerts)</h3>
+            <div id="cmClientsList" class="space-y-2.5"></div>
+          </div>
+          <div class="bg-cardBg rounded-2xl p-3.5 border border-lime/35 flex items-center justify-between">
+            <div><p class="text-[10px] font-black text-lime uppercase">Coach Referral Code</p><p class="text-xs font-extrabold tracking-widest mt-0.5">COACH-ROHAN15</p></div>
+            <button onclick="copyText('COACH-ROHAN15','Referral code copied!')" class="px-3 py-1.5 rounded-xl bg-lime text-appBg text-[10px] font-black">Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: SCAN QR ==================== -->
+      <section id="tab-scan" class="hidden space-y-4 fade-in">
+        <div>
+          <h2 class="text-lg font-black">Scan Bottle QR</h2>
+          <p class="text-xs text-slate-400">Enter a bottle code or tap quick-scan to reveal Supplement Facts &amp; earn +50 Coins.</p>
+        </div>
+
+        <div class="bg-cardBg rounded-3xl p-6 border border-lime/35 text-center space-y-3">
+          <div class="mx-auto w-16 h-16 rounded-2xl bg-lime/15 border border-lime/40 flex items-center justify-center text-3xl text-lime">📷</div>
+          <p class="text-xs text-slate-300">Use manual entry or tap any of the 3 bottle QR codes below to test live.</p>
+          <div class="flex gap-2">
+            <input id="manualQrInput" type="text" placeholder="CHW-NIMBU-2026" class="flex-1 bg-appBg border border-borderDark rounded-xl px-3 py-2.5 text-xs font-bold uppercase outline-none focus:border-lime" />
+            <button onclick="verifyManualQr()" class="px-4 rounded-xl bg-lime text-appBg text-xs font-black transition">Verify</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Quick-Scan Bottle QR Codes</p>
+          <button onclick="openQrUnlock('CHW-NIMBU-2026')" class="w-full py-3 px-4 rounded-2xl bg-[#162214] border border-lime/40 flex items-center justify-between active:scale-[0.98] transition">
+            <span class="text-xs font-extrabold text-lime">🍋 CHW-NIMBU-2026</span>
+            <span class="text-[10px] font-bold text-slate-300">Nimbu-Masala +50 Coins</span>
+          </button>
+          <button onclick="openQrUnlock('CHW-KALA-2026')" class="w-full py-3 px-4 rounded-2xl bg-[#241322] border border-magenta/40 flex items-center justify-between active:scale-[0.98] transition">
+            <span class="text-xs font-extrabold text-magenta">🫐 CHW-KALA-2026</span>
+            <span class="text-[10px] font-bold text-slate-300">Kala Khatta +50 Coins</span>
+          </button>
+          <button onclick="openQrUnlock('CHW-ORANGE-2026')" class="w-full py-3 px-4 rounded-2xl bg-[#241811] border border-orange/40 flex items-center justify-between active:scale-[0.98] transition">
+            <span class="text-xs font-extrabold text-orange">🍊 CHW-ORANGE-2026</span>
+            <span class="text-[10px] font-bold text-slate-300">Zesty Orange +50 Coins</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: ORDERS ==================== -->
+      <section id="tab-orders" class="hidden space-y-4 fade-in">
+        <div>
+          <h2 class="text-lg font-black">My Orders</h2>
+          <p class="text-xs text-slate-400">Track active bottle shipments &amp; view past deliveries.</p>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-cardBg rounded-2xl border border-borderDark">
+          <button id="orderTab-placed" onclick="setOrderFilter('Order Placed')" class="py-2 rounded-xl text-xs font-black bg-lime text-appBg transition">Order Placed (<span id="countPlaced">0</span>)</button>
+          <button id="orderTab-delivered" onclick="setOrderFilter('Order Delivered')" class="py-2 rounded-xl text-xs font-bold text-slate-400 transition">Order Delivered (<span id="countDelivered">0</span>)</button>
+        </div>
+        <div id="ordersList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 5: MY PROFILE ==================== -->
+      <section id="tab-profile" class="hidden space-y-4 fade-in">
+        <div class="bg-cardBg rounded-3xl p-5 border border-borderDark text-center space-y-3">
+          <button onclick="openModal('photoSheet')" class="relative mx-auto w-24 h-24 rounded-full border-4 border-lime/60 bg-cardAlt flex items-center justify-center overflow-hidden shadow-xl">
+            <span id="profileAvatarInitials" class="text-2xl font-black text-lime">DC</span>
+            <img id="profileAvatarImg" class="hidden w-full h-full object-cover" alt="Profile" />
+            <span class="absolute bottom-0 left-0 right-0 bg-black/70 text-[9px] font-bold py-0.5 text-lime">Edit Photo</span>
+          </button>
+          <div>
+            <h2 id="profileNameDisplay" class="text-lg font-black">Devansh Chauhan</h2>
+            <p id="profileContactDisplay" class="text-xs text-slate-400">+91 98765 43210 • devansh@chewlytes.in</p>
+          </div>
+          <div class="flex items-center justify-center gap-2">
+            <span id="profilePlanBadge" class="text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-lime text-appBg">Basic (QR Unlock)</span>
+            <span class="text-[10px] font-bold text-amberGold">🪙 <span id="profileCoins">150</span> Coins</span>
+          </div>
+        </div>
+
+        <!-- Edit Details -->
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-3">
+          <h3 class="text-xs font-black uppercase tracking-wider text-slate-300">Edit Profile Details</h3>
+          <input id="editName" type="text" placeholder="Full Name" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-lime" />
+          <input id="editPhone" type="text" placeholder="Phone Number" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-lime" />
+          <input id="editEmail" type="email" placeholder="Email Address" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2.5 text-xs font-semibold outline-none focus:border-lime" />
+          <div class="grid grid-cols-2 gap-2">
+            <select id="profileWeightSelect" onchange="updateWeightTable(this.value)" class="bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs font-bold outline-none">
+              <option value="52.5">50 – 55 kg</option>
+              <option value="57.5">55 – 60 kg</option>
+              <option value="62.5">60 – 65 kg</option>
+              <option value="67.5">65 – 70 kg</option>
+              <option value="72.5" selected>70 – 75 kg</option>
+              <option value="77.5">75 – 80 kg</option>
+              <option value="82.5">80 – 85 kg</option>
+              <option value="87.5">85 – 90 kg</option>
+              <option value="92.5">90 – 95 kg</option>
+              <option value="97.5">95 – 100 kg</option>
+            </select>
+            <select id="profileCitySelect" onchange="changeCity(this.value)" class="bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs font-bold outline-none">
+              <option>Dehradun</option><option>Saharanpur</option><option>Haridwar</option><option>Bahadrabad</option><option>Delhi-NCR</option>
+            </select>
+          </div>
+          <button onclick="saveProfileDetails()" class="w-full py-2.5 rounded-xl bg-lime text-appBg text-xs font-black active:scale-[0.98] transition">Save Profile</button>
+        </div>
+
+        <!-- Saved Address -->
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-black uppercase tracking-wider text-slate-300">Saved Delivery Address</h3>
+            <button onclick="fillGpsAddress('profileAddressInput')" class="text-[10px] font-bold text-cyan underline">📍 Use GPS</button>
+          </div>
+          <textarea id="profileAddressInput" rows="2" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs outline-none focus:border-lime"></textarea>
+          <button onclick="saveAddressFromProfile()" class="w-full py-2 rounded-xl bg-white/10 text-xs font-bold">Save Address</button>
+        </div>
+
+        <!-- Membership Status & Simulate Expiry -->
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[10px] font-black uppercase tracking-wider text-slate-400">Membership Status</p>
+              <p id="profileMembershipStatusText" class="text-xs font-extrabold text-lime mt-0.5">Active • Basic (QR Unlock)</p>
+              <p id="profileExpiryDateText" class="text-[10px] text-slate-400 mt-0.5"></p>
+            </div>
+            <button onclick="simulateMembershipExpiry()" class="px-2.5 py-1.5 rounded-xl bg-amberGold/15 border border-amberGold/40 text-amberGold text-[10px] font-black shrink-0 active:scale-95 transition">Simulate Expiry</button>
+          </div>
+          <button onclick="openRenewFlow()" class="w-full py-2 rounded-xl bg-lime/15 border border-lime/40 text-lime text-[11px] font-extrabold active:scale-[0.98] transition">View / Renew Membership Plans</button>
+        </div>
+
+        <!-- About Us -->
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-1.5">
+          <h3 class="text-xs font-black uppercase tracking-wider text-cyan">About ChewLytes</h3>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            <strong>ChewLytes</strong> is India's pocket-sized Phygital hydration brand. Our vegan, Non-GMO, gluten-free electrolyte chewable bottles require zero shakers—paired with a smart QR-unlocked Hydration Coach tailored for Indian weather and fitness routines.
+          </p>
+          <p class="text-[10px] text-slate-500">ChewLytes Nutrition Pvt. Ltd. • FSSAI Compliant Prototype</p>
+        </div>
+
+        <button onclick="logoutUser()" class="w-full py-3 rounded-2xl bg-red-500/15 border border-red-500/40 text-red-300 font-extrabold text-xs">Log Out</button>
+      </section>
+
+    </main>
+
+    <!-- Floating 24x7 Support & AI Assistant Button -->
+    <button onclick="openSupportChat()" class="absolute bottom-20 right-4 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-cyan to-lime text-appBg shadow-xl flex items-center justify-center text-lg active:scale-95 transition" title="24x7 Support &amp; AI Assistant">💬</button>
+
+    <!-- ==================== 3. BOTTOM NAV (5 TABS) ==================== -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-[#0B1120]/95 backdrop-blur border-t border-borderDark px-1 pt-2 pb-3 grid grid-cols-5 gap-0.5 z-30">
+      <button onclick="switchTab('shop')" id="nav-shop" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-lime transition"><span class="text-base leading-none">🛍️</span><span class="text-[9px] font-bold">Shop</span></button>
+      <button onclick="switchTab('coach')" id="nav-coach" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 transition"><span class="text-base leading-none">🏋️</span><span class="text-[9px] font-bold">Coach</span></button>
+      <button onclick="switchTab('scan')" id="nav-scan" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 transition"><span class="text-base leading-none">📷</span><span class="text-[9px] font-bold">Scan QR</span></button>
+      <button onclick="switchTab('orders')" id="nav-orders" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 transition"><span class="text-base leading-none">📦</span><span class="text-[9px] font-bold">Orders</span></button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-0.5 py-1 rounded-xl text-slate-400 transition"><span class="text-base leading-none">👤</span><span class="text-[9px] font-bold">Profile</span></button>
+    </nav>
+
+    <!-- ==================== MODAL: PROFILE PHOTO SHEET ==================== -->
+    <div id="photoSheet" class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="sheet-animate w-full bg-cardBg rounded-t-3xl border-t border-borderDark p-5 space-y-3">
+        <div class="flex items-center justify-between pb-1">
+          <h3 class="text-sm font-black">Update Profile Photo</h3>
+          <button onclick="closeModal('photoSheet')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+        </div>
+        <button onclick="closeModal('photoSheet');getEl('inputCameraPhoto')?.click()" class="w-full py-3.5 px-4 rounded-2xl bg-lime text-appBg font-extrabold text-xs flex items-center justify-center gap-2">📸 Take Photo (Camera)</button>
+        <button onclick="closeModal('photoSheet');getEl('inputGalleryPhoto')?.click()" class="w-full py-3.5 px-4 rounded-2xl bg-cardAlt border border-borderDark text-white font-extrabold text-xs flex items-center justify-center gap-2">🖼️ Add Photo from Photos (Gallery)</button>
+        <button onclick="closeModal('photoSheet')" class="w-full py-2.5 text-xs font-bold text-slate-400">Cancel</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: BOTTLE SUPPLEMENT FACTS (QR & FACTS) ==================== -->
+    <div id="qrUnlockModal" class="hidden absolute inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="qrUnlockCard" class="fade-in w-full max-w-[375px] max-h-[88vh] overflow-y-auto app-scroll bg-cardBg border-2 border-lime rounded-3xl p-5 space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <span id="qrUnlockCode" class="text-[10px] font-black uppercase px-2.5 py-1 rounded-full bg-white/10 text-slate-200">CHW-NIMBU-2026</span>
+          <button onclick="closeModal('qrUnlockModal')" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button>
+        </div>
+        <div class="text-center space-y-1">
+          <div id="qrUnlockEmoji" class="text-4xl">🍋</div>
+          <p class="text-[10px] font-black uppercase tracking-widest text-lime" id="qrUnlockTag">UNLOCKED! +50 COINS</p>
+          <h3 id="qrUnlockName" class="text-lg font-black">Chatpata Nimbu-Masala</h3>
+        </div>
+        <div id="qrSupplementFactsContainer"></div>
+        <button onclick="closeModal('qrUnlockModal')" class="w-full py-3 rounded-2xl bg-lime text-appBg font-extrabold text-xs">Done</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: BOOK CALL (DATE + TIME PICKER) ==================== -->
+    <div id="callModal" class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="sheet-animate w-full bg-cardBg rounded-t-3xl border-t border-borderDark p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-black uppercase text-lime">Book Free 10-Min Intro Call</p>
+            <h3 id="callCoachName" class="text-sm font-black">Coach Rohan Negi</h3>
+          </div>
+          <button onclick="closeModal('callModal')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Choose Date</label>
+          <input id="callDateInput" type="date" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2.5 text-xs font-bold text-white outline-none focus:border-lime" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Choose Time Slot</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectSlot(this,'10:00 AM')" class="slot-btn py-2 rounded-xl bg-appBg border border-borderDark text-slate-300 text-[11px] font-bold">10:00 AM</button>
+            <button type="button" onclick="selectSlot(this,'11:30 AM')" class="slot-btn py-2 rounded-xl bg-appBg border border-borderDark text-slate-300 text-[11px] font-bold">11:30 AM</button>
+            <button type="button" onclick="selectSlot(this,'4:00 PM')" class="slot-btn py-2 rounded-xl bg-appBg border border-borderDark text-slate-300 text-[11px] font-bold">4:00 PM</button>
+            <button type="button" onclick="selectSlot(this,'6:30 PM')" class="slot-btn py-2 rounded-xl bg-lime/15 border border-lime text-lime text-[11px] font-bold">6:30 PM</button>
+            <button type="button" onclick="selectSlot(this,'8:00 PM')" class="slot-btn py-2 rounded-xl bg-appBg border border-borderDark text-slate-300 text-[11px] font-bold">8:00 PM</button>
+          </div>
+        </div>
+        <button onclick="confirmCallBooking()" class="w-full py-3 rounded-2xl bg-lime text-appBg font-extrabold text-xs">Confirm Call Booking</button>
+      </div>
+    </div>
+
+    <!-- ==================== DRAWER: SMART CHAT (COACH / AI ASSISTANT) ==================== -->
+    <div id="chatDrawer" class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="sheet-animate w-full h-[76%] bg-cardBg rounded-t-3xl border-t border-borderDark flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-borderDark flex items-center justify-between shrink-0">
+          <div>
+            <h3 id="chatHeaderTitle" class="text-sm font-black">ChewLytes AI Assistant</h3>
+            <p class="text-[10px] text-lime font-bold">● Online • Replies instantly</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="tel:+911800123456" class="px-3 py-1.5 rounded-full bg-cyan/15 border border-cyan/40 text-cyan text-[10px] font-black">📞 Call</a>
+            <button onclick="closeModal('chatDrawer')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+          </div>
+        </div>
+        <div id="chatMessages" class="flex-1 overflow-y-auto app-scroll p-4 space-y-2.5"></div>
+        <form onsubmit="sendChatMsg(event)" class="p-3 bg-appBg border-t border-borderDark flex gap-2 shrink-0">
+          <input id="chatInput" type="text" placeholder="Ask: leg day, chewables, cramps, water intake, diet..." class="flex-1 bg-cardBg border border-borderDark rounded-xl px-3 py-2.5 text-xs outline-none focus:border-lime" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-lime text-appBg text-xs font-extrabold">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== DRAWER: CART & CHECKOUT ==================== -->
+    <div id="cartDrawer" class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="sheet-animate w-full max-h-[90%] bg-cardBg rounded-t-3xl border-t border-borderDark flex flex-col overflow-hidden">
+        <div class="p-4 border-b border-borderDark flex items-center justify-between shrink-0">
+          <h3 class="text-base font-black">Cart &amp; Checkout</h3>
+          <button onclick="closeModal('cartDrawer')" class="w-8 h-8 rounded-full bg-white/10 text-xs font-bold">✕</button>
+        </div>
+        <div class="flex-1 overflow-y-auto app-scroll p-4 space-y-4">
+          <div id="cartItemsList" class="space-y-2.5"></div>
+          <div class="bg-appBg rounded-2xl p-3 border border-borderDark space-y-2">
+            <div class="flex gap-2">
+              <input id="promoInput" type="text" placeholder="Coupon (NEWYEAR2027 / SANKRANTI27)" class="flex-1 bg-cardBg border border-borderDark rounded-xl px-3 py-2 text-xs font-bold uppercase outline-none focus:border-lime" />
+              <button onclick="applyPromo()" class="px-3.5 rounded-xl bg-lime text-appBg text-xs font-black">Apply</button>
+            </div>
+            <label class="flex items-center justify-between text-xs pt-1 cursor-pointer">
+              <span class="text-slate-300">Redeem 100 Coins for <strong class="text-lime">₹50 OFF</strong></span>
+              <input id="redeemCoinsCheck" type="checkbox" onchange="renderCartDrawer()" class="accent-[#A3FF12] w-4 h-4" />
+            </label>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-black">Delivery Address</label>
+              <button type="button" onclick="fillGpsAddress('checkoutAddress')" class="text-[10px] font-extrabold text-cyan underline">📍 Use Precise GPS Location</button>
+            </div>
+            <textarea id="checkoutAddress" rows="2" placeholder="Enter full address with landmark &amp; pincode..." class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs outline-none focus:border-lime"></textarea>
+          </div>
+          <div class="space-y-2">
+            <label class="text-xs font-black">Payment Method</label>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="flex items-center gap-2 bg-appBg border border-borderDark rounded-xl p-2.5 cursor-pointer"><input type="radio" name="payMethod" value="UPI" checked class="accent-[#A3FF12]"> UPI</label>
+              <label class="flex items-center gap-2 bg-appBg border border-borderDark rounded-xl p-2.5 cursor-pointer"><input type="radio" name="payMethod" value="Card" class="accent-[#A3FF12]"> Card</label>
+              <label class="flex items-center gap-2 bg-appBg border border-borderDark rounded-xl p-2.5 cursor-pointer"><input type="radio" name="payMethod" value="NetBanking" class="accent-[#A3FF12]"> NetBanking</label>
+              <label class="flex items-center gap-2 bg-appBg border border-borderDark rounded-xl p-2.5 cursor-pointer"><input type="radio" name="payMethod" value="COD" class="accent-[#A3FF12]"> Cash on Delivery</label>
+            </div>
+          </div>
+          <div id="cartTotalsBox" class="bg-appBg rounded-2xl p-3.5 border border-borderDark text-xs space-y-1"></div>
+        </div>
+        <div class="p-4 border-t border-borderDark bg-appBg shrink-0">
+          <button onclick="placeOrder()" class="w-full py-3.5 rounded-2xl bg-lime text-appBg font-extrabold text-sm">Place Order →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: WRITE REVIEW ==================== -->
+    <div id="reviewModal" class="hidden absolute inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-end">
+      <div class="sheet-animate w-full bg-cardBg rounded-t-3xl border-t border-borderDark p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 id="reviewModalTitle" class="text-sm font-black">Write a Review</h3>
+          <button onclick="closeModal('reviewModal')" class="w-7 h-7 rounded-full bg-white/10 text-xs">✕</button>
+        </div>
+        <select id="reviewRating" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs font-bold text-amberGold outline-none">
+          <option value="5">★★★★★ (5/5)</option><option value="4">★★★★☆ (4/5)</option><option value="3">★★★☆☆ (3/5)</option>
+        </select>
+        <textarea id="reviewText" rows="3" placeholder="Share your experience with this bottle..." class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-2 text-xs outline-none focus:border-lime"></textarea>
+        <button onclick="submitReview()" class="w-full py-3 rounded-2xl bg-lime text-appBg text-xs font-extrabold">Submit Review</button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL: MEMBERSHIP EXPIRED ALERT ==================== -->
+    <div id="expiryModal" class="hidden absolute inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="fade-in w-full max-w-[350px] bg-cardBg border-2 border-red-500/70 rounded-3xl p-5 text-center space-y-3.5 shadow-2xl">
+        <div class="mx-auto w-14 h-14 rounded-full bg-red-500/20 border border-red-500/50 flex items-center justify-center text-3xl">⚠️</div>
+        <div class="space-y-1">
+          <h3 class="text-lg font-black text-red-300">Membership Expired</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">Your <strong id="expiryModalPlan" class="text-white">ChewLytes Membership</strong> has expired. Renew now to restore 1:1 coach chat, daily notes, and refill discounts.</p>
+        </div>
+        <button onclick="closeModal('expiryModal');openRenewFlow()" class="w-full py-3 rounded-2xl bg-lime text-appBg font-extrabold text-xs">Renew Membership →</button>
+        <button onclick="closeModal('expiryModal')" class="w-full py-2 text-xs font-bold text-slate-400">Remind Me Later</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ===================== SAFE DOM HELPERS =====================
+    function getEl(id) { return document.getElementById(id); }
+    function setTxt(id, val) { const el = getEl(id); if (el) el.textContent = val; }
+    function setVal(id, val) { const el = getEl(id); if (el) el.value = val; }
+    function openModal(id) { getEl(id)?.classList.remove('hidden'); }
+    function closeModal(id) { getEl(id)?.classList.add('hidden'); }
+    function copyText(txt, msg) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) {}
+      toast(msg);
+    }
+    function toast(msg) {
+      const box = getEl('toastBox'); if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'fade-in bg-[#162033] border border-lime/55 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-2xl text-center';
+      el.textContent = msg; box.innerHTML = ''; box.appendChild(el);
+      setTimeout(() => el.remove(), 2700);
+    }
+
+    // ===================== CONSTANTS & EXACT DATA =====================
+    const PROMO_MAP = {
+      'NEWYEAR2027': { code: 'NEWYEAR2027', discountPct: 15 },
+      'SANKRANTI27': { code: 'SANKRANTI27', discountPct: 20 }
+    };
+
+    function isMakarSankrantiLive() {
+      return new Date() >= new Date('2027-01-14T00:00:00');
+    }
+
+    function getActiveFestivalOffer() {
+      if (isMakarSankrantiLive()) {
+        return { tag: 'Live Offer', title: 'Makar Sankranti Hydration Offer', desc: 'Flat 20% OFF on bottles & hampers with code SANKRANTI27.', code: 'SANKRANTI27', discountPct: 20, emoji: '🪁' };
+      }
+      return { tag: 'Live Offer', title: 'New Year Special Offer', desc: 'Flat 15% OFF on bottles & hampers with code NEWYEAR2027.', code: 'NEWYEAR2027', discountPct: 15, emoji: '🎉' };
+    }
+
+    function buildSupplementFactsHTML() {
+      return `
+        <div class="space-y-3 text-left">
+          <div class="flex flex-wrap gap-1.5 justify-center">
+            <span class="text-[9px] font-black uppercase px-2 py-1 rounded-full bg-lime/15 border border-lime/40 text-lime">Non-GMO</span>
+            <span class="text-[9px] font-black uppercase px-2 py-1 rounded-full bg-cyan/15 border border-cyan/40 text-cyan">Gluten-Free</span>
+            <span class="text-[9px] font-black uppercase px-2 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">Vegan</span>
+            <span class="text-[9px] font-black uppercase px-2 py-1 rounded-full bg-amberGold/15 border border-amberGold/40 text-amberGold">No Artificial Colors or Sweeteners</span>
+          </div>
+          <div class="bg-appBg rounded-2xl p-3 border border-borderDark space-y-1 text-[11px]">
+            <p class="text-xs font-black uppercase tracking-wider text-white border-b border-white/20 pb-1">Supplement Facts</p>
+            <div class="flex justify-between text-slate-300"><span>Serving Size</span><span class="font-bold text-white">2 tablets (3.2 g)</span></div>
+            <div class="flex justify-between text-slate-300 border-b border-white/15 pb-1.5"><span>Servings per Container</span><span class="font-bold text-white">30</span></div>
+            <div class="flex justify-between font-black text-lime pt-1 border-b border-white/15 pb-1"><span>Calories</span><span>10</span></div>
+            <div class="flex justify-between text-slate-200 pt-0.5"><span>Total Carbohydrate</span><span>2 g (&lt;1% DV)</span></div>
+            <div class="flex justify-between text-slate-300 pl-3"><span>Total Sugars</span><span>2 g</span></div>
+            <div class="flex justify-between text-slate-300 pl-5 border-b border-white/10 pb-1"><span>Includes 2 g Added Sugar</span><span>4% DV</span></div>
+            <div class="flex justify-between text-slate-200 pt-0.5"><span>Calcium (as Calcium Gluconate)</span><span>10 mg (&lt;1% DV)</span></div>
+            <div class="flex justify-between text-slate-200"><span>Magnesium (as Magnesium Citrate)</span><span>6 mg (1% DV)</span></div>
+            <div class="flex justify-between text-slate-200"><span>Sodium (as Sodium Citrate Tribasic)</span><span class="font-bold text-cyan">100 mg (4% DV)</span></div>
+            <div class="flex justify-between text-slate-200 border-b border-white/15 pb-1.5"><span>Potassium (as Potassium Citrate)</span><span>30 mg (&lt;1% DV)</span></div>
+            <p class="text-[9px] text-slate-400 pt-1 italic">*Percent Daily Values (DV) are based on a 2,000 calorie diet.</p>
+          </div>
+          <div class="bg-appBg rounded-2xl p-3 border border-borderDark space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-wider text-cyan">Other Ingredients</p>
+            <p class="text-[11px] text-slate-300 leading-relaxed">
+              Dextrose, Citric acid, Stearic acid, Natural orange flavor, Malic acid, Magnesium stearate, Reb A (stevia extract), Beta carotene (natural vegetable color).
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    const DAILY_NOTES_28 = [
+      "Leg day focus: Take 2 Zesty Orange chewables 15 mins before squats & sip 250ml water between heavy sets.",
+      "Morning rule: Drink 500ml water right after waking up before checking your phone or drinking chai.",
+      "Humidity check: High sweat loss means sodium drops first—pop 1 extra ChewLytes tab post-cardio.",
+      "Pre-workout boost: Chew 2 Zesty Orange tablets before lifting for clean focus with zero crash.",
+      "Active recovery day: Aim for 8+ glasses of water and 20 minutes of mobility stretching.",
+      "Long bike ride or commute? Keep your ChewLytes bottle in your pocket—zero shaker needed.",
+      "Sunday reset: Check your weekly streak, prep your gym bag, and hydrate steadily before dinner.",
+      "Upper body pump: Sip steadily rather than chugging a full liter at once during push day.",
+      "Beat the 3 PM slump: Swap sugary cold drinks for 1 Tangy Kala Khatta chewable + a tall glass of water.",
+      "Cramp prevention: Magnesium + Potassium + 100mg Sodium per serving protect your calves during sprints.",
+      "Protein digestion tip: High-protein diets need extra water—add +250ml to your baseline target today.",
+      "Heatwave mode: Take 2 tablets mid-afternoon if you step outside between 12 PM and 4 PM.",
+      "Core & HIIT day: Breathe deeply between intervals and pop 1 chewable right after cooldown.",
+      "Check your urine color—pale straw means optimal hydration, dark yellow means drink 500ml now!",
+      "Heavy deadlift session: Proper electrolyte balance improves grip strength and nervous system drive.",
+      "Travel tip: AC cabins and buses dehydrate you quietly—keep a Kala Khatta bottle in your backpack.",
+      "Post-run window: Rehydrate within 20 minutes of finishing to cut next-day soreness in half.",
+      "Mind-muscle connection starts with hydration—even 2% dehydration drops workout output noticeably.",
+      "Sleep & recovery: Taper heavy water intake 1 hour before bed so your deep sleep stays uninterrupted.",
+      "Weekend outdoor sports: Pack 2–3 extra servings for cricket, football, or trekking sessions.",
+      "Clean label advantage: Vegan, Non-GMO, Gluten-Free, with no artificial colors or sweeteners.",
+      "Pre-dinner hack: Drink 1 glass of water 20 mins before meals to curb mindless evening snacking.",
+      "Pull day energy: 15mg natural green tea caffeine in Zesty Orange keeps focus razor-sharp.",
+      "Salt balance matters: If you eat clean home food, you often need extra sodium around workouts.",
+      "Consistency beats intensity: Hit your daily 250ml logs even on rest days to protect your streak.",
+      "Mid-week check-in: Got 3 days of tablets left? Reorder a bottle early so your routine never breaks.",
+      "Sweat rate awareness: Weigh yourself before & after a hard session—drink 1.2L per kg lost.",
+      "Celebrate your 4-week consistency! Strong daily hydration habits compound into real strength gains."
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'p1', code: 'CHW-NIMBU-2026', name: 'Chatpata Nimbu-Masala', price: 349, mrp: 449, emoji: '🍋', color: '#A3FF12',
+        img: 'image_2e990c.jpg (Nimbu-Masala Front).jpg', backImg: 'image_2e98d3.jpg (Nimbu-Masala Back).jpg',
+        desc: 'Bottle • 60 Tablets (30 Servings)', rating: 4.9, reviews: [{ user: 'Aman V.', rating: 5, text: 'Best desi flavour! Zero shaker hassle.' }]
+      },
+      {
+        id: 'p2', code: 'CHW-KALA-2026', name: 'Tangy Kala Khatta', price: 349, mrp: 449, emoji: '🫐', color: '#E11D74',
+        img: 'image_2e98cc.jpg (Kala Khatta Front).jpg', backImg: 'image_2e98ae.jpg (Kala Khatta Back).jpg',
+        desc: 'Bottle • 60 Tablets (30 Servings)', rating: 4.8, reviews: [{ user: 'Ritika M.', rating: 5, text: 'Awesome during college commutes!' }]
+      },
+      {
+        id: 'p3', code: 'CHW-ORANGE-2026', name: 'Zesty Orange + 15mg Caffeine', price: 399, mrp: 499, emoji: '🍊', color: '#FF6B00',
+        img: 'image_2e988d.jpg (Zesty Orange Front).jpg', backImg: 'orange-back.jpg (Zesty Orange Back).webp',
+        desc: 'Bottle • Pre-Workout • 30 Servings', rating: 4.9, reviews: [{ user: 'Karan B.', rating: 5, text: 'Clean focus with zero crash.' }]
+      }
+    ];
+
+    const HAMPERS = [
+      { id: 'h1', name: 'Starter Trio Combo (3 Bottles)', price: 899, mrp: 1197, emoji: '🎁', desc: 'All 3 flavours • Save ₹298' },
+      { id: 'h2', name: 'Gym Beast Pack (4 Bottles)', price: 1149, mrp: 1596, emoji: '💪', desc: '2× Orange + 1× Nimbu + 1× Kala Khatta' }
+    ];
+
+    const STORES = [
+      { name: 'Tiger Fitness', city: 'Bahadrabad', addr: 'Main Highway Market, Bahadrabad', stock: 'In Stock' },
+      { name: 'Rox Fit Fuel', city: 'Saharanpur', addr: 'Court Road, Near Clock Tower, Saharanpur', stock: 'In Stock' },
+      { name: 'Ganga Pulse Fitness & Nutrition', city: 'Haridwar', addr: 'Ranipur More, Haridwar', stock: 'In Stock' },
+      { name: 'Capital Iron Gym & Fuel', city: 'Delhi-NCR', addr: 'Sector 18, Noida / South Delhi', stock: 'In Stock' },
+      { name: 'Fit & Burn Fitness Gym', city: 'Dehradun', addr: 'Rajpur Road, Dehradun', stock: 'In Stock' }
+    ];
+
+    const SPECIALTIES = ['All', 'Hypertrophy', 'Fat Loss', 'Endurance', 'Sports Nutrition'];
+
+    const COACHES = [
+      {
+        id: 'rohan', name: 'Rohan Negi', initials: 'RN', city: 'Dehradun', gym: 'Fit & Burn Fitness Gym', exp: 7, rating: 4.9,
+        tags: ['Hypertrophy', 'Endurance'], proPrice: 599, elitePrice: 2499,
+        bio: 'Certified strength & hydration coach helping Uttarakhand athletes train harder in humid climates.',
+        protocol: '2 Zesty Orange tabs pre-squats + 500ml water every 30 min',
+        askAbout: ['Leg Day Pumps', 'Mountain Endurance', 'Indian High-Protein Diet']
+      },
+      {
+        id: 'vikram', name: 'Vikram Rathore', initials: 'VR', city: 'Saharanpur', gym: 'Rox Fit Fuel', exp: 6, rating: 4.8,
+        tags: ['Hypertrophy', 'Fat Loss'], proPrice: 499, elitePrice: 1999,
+        bio: 'Body recomposition specialist focusing on heavy lifting performance and sweat recovery.',
+        protocol: '1 Chatpata Nimbu-Masala mid-workout + 1 post-cardio',
+        askAbout: ['Muscle Recovery', 'Cramp Prevention', 'Budget Bulking']
+      },
+      {
+        id: 'arjun', name: 'Arjun Rawat', initials: 'AR', city: 'Bahadrabad', gym: 'Tiger Fitness', exp: 8, rating: 4.9,
+        tags: ['Endurance', 'Fat Loss'], proPrice: 699, elitePrice: 2799,
+        bio: 'Functional fitness & marathon coach serving Bahadrabad and Haridwar athletes.',
+        protocol: '2 Kala Khatta chewables post-run + 1.2L water per kg sweat lost',
+        askAbout: ['HIIT Hydration', 'Heatwave Running', 'Core Conditioning']
+      },
+      {
+        id: 'rhea', name: 'Rhea Kapoor', initials: 'RK', city: 'Delhi-NCR', gym: 'Capital Iron Gym & Fuel', exp: 9, rating: 5.0,
+        tags: ['Sports Nutrition', 'Fat Loss'], proPrice: 799, elitePrice: 3299,
+        bio: 'Sports nutritionist specializing in electrolyte balance, clean labels, and sustainable fat loss.',
+        protocol: '1 tab upon waking with 400ml water + 2 tabs intra-training',
+        askAbout: ['Clean Label Macros', 'Women Fitness', 'Travel Hydration']
+      }
+    ];
+
+    const CM_CLIENTS = [
+      { name: 'Devansh Chauhan', city: 'Dehradun', streak: 6, redFlag: false, status: '2.4L / 3.1L • 1/2 tabs' },
+      { name: 'Priya Nair', city: 'Delhi-NCR', streak: 0, redFlag: true, status: 'No log for 2 days' },
+      { name: 'Aman Verma', city: 'Saharanpur', streak: 14, redFlag: false, status: '3.2L / 3.4L • 2/2 tabs' }
+    ];
+
+    const WATER_TABLE = [
+      { id: '50-55', min: 50, max: 55, kg: 52.5, label: '50 – 55 kg', water: '2.0 – 2.5 L', glasses: '8 – 10 glasses', goalL: 2.25 },
+      { id: '55-60', min: 55, max: 60, kg: 57.5, label: '55 – 60 kg', water: '2.2 – 2.7 L', glasses: '9 – 11 glasses', goalL: 2.45 },
+      { id: '60-65', min: 60, max: 65, kg: 62.5, label: '60 – 65 kg', water: '2.4 – 2.9 L', glasses: '10 – 12 glasses', goalL: 2.65 },
+      { id: '65-70', min: 65, max: 70, kg: 67.5, label: '65 – 70 kg', water: '2.6 – 3.2 L', glasses: '10 – 13 glasses', goalL: 2.90 },
+      { id: '70-75', min: 70, max: 75, kg: 72.5, label: '70 – 75 kg', water: '2.8 – 3.4 L', glasses: '11 – 14 glasses', goalL: 3.10 },
+      { id: '75-80', min: 75, max: 80, kg: 77.5, label: '75 – 80 kg', water: '3.0 – 3.6 L', glasses: '12 – 14 glasses', goalL: 3.30 },
+      { id: '80-85', min: 80, max: 85, kg: 82.5, label: '80 – 85 kg', water: '3.2 – 3.8 L', glasses: '13 – 15 glasses', goalL: 3.50 },
+      { id: '85-90', min: 85, max: 90, kg: 87.5, label: '85 – 90 kg', water: '3.4 – 4.1 L', glasses: '14 – 16 glasses', goalL: 3.75 },
+      { id: '90-95', min: 90, max: 95, kg: 92.5, label: '90 – 95 kg', water: '3.6 – 4.3 L', glasses: '14 – 17 glasses', goalL: 3.95 },
+      { id: '95-100', min: 95, max: 100, kg: 97.5, label: '95 – 100 kg', water: '3.8 – 4.5 L', glasses: '15 – 18 glasses', goalL: 4.15 }
+    ];
+
+    const QR_FLAVOURS = {
+      'CHW-NIMBU-2026': { code: 'CHW-NIMBU-2026', name: 'Chatpata Nimbu-Masala Bottle', emoji: '🍋', color: '#A3FF12', img: 'image_2e990c.jpg (Nimbu-Masala Front).jpg', backImg: 'image_2e98d3.jpg (Nimbu-Masala Back).jpg' },
+      'CHW-KALA-2026': { code: 'CHW-KALA-2026', name: 'Tangy Kala Khatta Bottle', emoji: '🫐', color: '#E11D74', img: 'image_2e98cc.jpg (Kala Khatta Front).jpg', backImg: 'image_2e98ae.jpg (Kala Khatta Back).jpg' },
+      'CHW-ORANGE-2026': { code: 'CHW-ORANGE-2026', name: 'Zesty Orange + 15mg Caffeine Bottle', emoji: '🍊', color: '#FF6B00', img: 'image_2e988d.jpg (Zesty Orange Front).jpg', backImg: 'orange-back.jpg (Zesty Orange Back).webp' }
+    };
+
+    function getWaterRowByWeight(w) {
+      const num = Number(w) || 72.5;
+      return WATER_TABLE.find(r => r.kg === num) || WATER_TABLE.find(r => num >= r.min && num <= r.max) || WATER_TABLE[4];
+    }
+
+    // ===================== STATE & STORAGE =====================
+    const DEFAULT_STATE = {
+      user: null,
+      role: 'user',
+      profilePhoto: null,
+      coins: 150,
+      activePlan: 'Basic (QR Unlock)',
+      membershipExpired: false,
+      membershipExpiryDate: new Date(Date.now() + 30 * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      assignedCoachId: 'rohan',
+      city: 'Dehradun',
+      weightKg: 72.5,
+      waterL: 2.4,
+      chewTaken: 1,
+      streak: 6,
+      savedAddress: 'Court Road, Saharanpur, Uttar Pradesh 247001',
+      appliedPromo: null,
+      cart: [],
+      bookedCalls: [],
+      orders: [
+        {
+          id: 'ORD-2026-101',
+          date: '22 Dec 2026',
+          items: '1× Chatpata Nimbu-Masala',
+          total: 349,
+          payMethod: 'UPI',
+          address: 'Court Road, Saharanpur, UP 247001',
+          status: 'Order Placed'
+        },
+        {
+          id: 'ORD-2026-089',
+          date: '10 Dec 2026',
+          items: '1× Zesty Orange + 15mg Caffeine',
+          total: 399,
+          payMethod: 'COD',
+          address: 'Rajpur Road, Dehradun, UK 248001',
+          status: 'Order Delivered'
+        }
+      ]
+    };
+
+    let state = Object.assign({}, DEFAULT_STATE);
+    try {
+      const saved = JSON.parse(localStorage.getItem('chewlytes_super_v6') || '{}');
+      state = Object.assign({}, DEFAULT_STATE, saved);
+    } catch (e) {}
+
+    let authMode = 'signup', authMethod = 'phone', generatedOtp = null;
+    let cmActiveSpec = 'All', cmViewingCoachId = state.assignedCoachId || 'rohan';
+    let selectedSlot = '6:30 PM', orderFilter = 'Order Placed', reviewTargetId = 'p1';
+    let chatContext = 'support';
+
+    function saveState() {
+      try { localStorage.setItem('chewlytes_super_v6', JSON.stringify(state)); } catch (e) {}
+      syncAllUI();
+    }
+    function getAssignedCoach() { return COACHES.find(c => c.id === state.assignedCoachId) || COACHES[0]; }
+    function getDayOfYear() { const now = new Date(); return Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000); }
+
+    // ===================== AUTH & AUTO 4-DIGIT OTP =====================
+    function setAuthMethod(m) {
+      authMethod = m;
+      getEl('authPhoneWrap')?.classList.toggle('hidden', m !== 'phone');
+      getEl('authEmailWrap')?.classList.toggle('hidden', m !== 'email');
+      const pBtn = getEl('authMethod-phone'), eBtn = getEl('authMethod-email');
+      if (pBtn) pBtn.className = m === 'phone' ? 'py-2 rounded-xl text-xs font-black bg-lime text-appBg transition' : 'py-2 rounded-xl text-xs font-bold text-slate-400 transition';
+      if (eBtn) eBtn.className = m === 'email' ? 'py-2 rounded-xl text-xs font-black bg-lime text-appBg transition' : 'py-2 rounded-xl text-xs font-bold text-slate-400 transition';
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'signup' ? 'login' : 'signup';
+      setTxt('authTitle', authMode === 'signup' ? 'Create your account' : 'Sign in to ChewLytes');
+      getEl('authNameWrap')?.classList.toggle('hidden', authMode === 'login');
+      setTxt('authSubmitBtn', authMode === 'signup' ? 'Sign Up & Continue' : 'Log In');
+      const t = getEl('authToggleText');
+      if (t) t.innerHTML = authMode === 'signup'
+        ? 'Already have an account? <span class="text-lime font-bold underline">Log In</span>'
+        : 'New to ChewLytes? <span class="text-lime font-bold underline">Sign Up</span>';
+    }
+
+    function handlePhoneInput() {
+      const phone = (getEl('authPhoneInput')?.value || '').replace(/\D/g, '');
+      const sec = getEl('otpSection');
+      if (phone.length === 10) {
+        sec?.classList.remove('hidden');
+        if (!generatedOtp) sendDemoOtp();
+      } else {
+        sec?.classList.add('hidden');
+        generatedOtp = null;
+        setTxt('otpHint', '');
+      }
+    }
+
+    function sendDemoOtp() {
+      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
+      setTxt('otpHint', `Demo OTP sent! Use: ${generatedOtp}`);
+      toast(`OTP sent! Use: ${generatedOtp}`);
+    }
+
+    function showWelcomeBanner(name) {
+      setTxt('welcomeBannerText', `Welcome, ${name}!`);
+      getEl('welcomeBanner')?.classList.remove('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = getEl('authNameInput')?.value.trim() || state.user?.name || 'Devansh Chauhan';
+      if (authMethod === 'phone') {
+        const phone = (getEl('authPhoneInput')?.value || '').replace(/\D/g, '');
+        if (phone.length !== 10) return toast('Enter a valid 10-digit Phone No.');
+        const enteredOtp = (getEl('authOtpInput')?.value || '').trim();
+        if (!generatedOtp || enteredOtp !== generatedOtp) return toast(`Invalid OTP! Enter ${generatedOtp || 'valid OTP'}`);
+        state.role = 'user';
+        state.user = { name, phone: `+91 ${phone}`, email: state.user?.email || 'devansh@chewlytes.in' };
+      } else {
+        const emailOrId = (getEl('authEmailInput')?.value || '').trim();
+        const lower = emailOrId.toLowerCase();
+        const isCoach = (lower === 'coach@chewlytes.in' || lower === 'coach-rohan');
+        state.role = isCoach ? 'coach' : 'user';
+        state.user = isCoach
+          ? { name: 'Coach Rohan Negi', phone: '+91 98765 00111', email: 'coach@chewlytes.in' }
+          : { name, phone: '+91 98765 43210', email: emailOrId || 'devansh@chewlytes.in' };
+      }
+      saveState(); applyAuthUI(); showWelcomeBanner(state.user.name);
+      if (state.role === 'coach') { switchTab('coach'); setCoachRole('coach'); }
+    }
+
+    function quickDemoLogin() {
+      state.role = 'user';
+      state.user = { name: 'Devansh Chauhan', phone: '+91 98765 43210', email: 'devansh@chewlytes.in' };
+      saveState(); applyAuthUI(); showWelcomeBanner(state.user.name); setCoachRole('user');
+    }
+
+    function quickCoachLogin() {
+      state.role = 'coach';
+      state.user = { name: 'Coach Rohan Negi', phone: '+91 98765 00111', email: 'coach@chewlytes.in' };
+      saveState(); applyAuthUI(); showWelcomeBanner(state.user.name); switchTab('coach'); setCoachRole('coach');
+    }
+
+    function logoutUser() {
+      state.user = null; state.role = 'user'; generatedOtp = null;
+      getEl('welcomeBanner')?.classList.add('hidden');
+      getEl('expiryBanner')?.classList.add('hidden');
+      saveState(); applyAuthUI(); toast('Logged out');
+    }
+
+    function applyAuthUI() {
+      getEl('authGate')?.classList.toggle('hidden', !!state.user);
+      if (state.user) showWelcomeBanner(state.user.name);
+      getEl('coachRoleToggleWrap')?.classList.toggle('hidden', state.role !== 'coach');
+      if (state.role !== 'coach') {
+        getEl('cmPane-portal')?.classList.add('hidden');
+        getEl('cmUserNav')?.classList.remove('hidden');
+      }
+      syncAllUI();
+    }
+
+    // ===================== PROFILE PHOTO =====================
+    function handlePhotoUpload(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        state.profilePhoto = evt.target.result;
+        saveState(); toast('📸 Profile photo updated!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ===================== SYNC UI =====================
+    function syncAllUI() {
+      const name = state.user?.name || 'Devansh Chauhan';
+      const phone = state.user?.phone || '+91 98765 43210';
+      const email = state.user?.email || 'devansh@chewlytes.in';
+      const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
+
+      setTxt('headerUserGreeting', `Hi, ${name}`);
+      setTxt('headerCoins', state.coins);
+      setTxt('profileNameDisplay', name);
+      setTxt('profileContactDisplay', `${phone} • ${email}`);
+      setTxt('profileCoins', state.coins);
+      setVal('editName', name); setVal('editPhone', phone); setVal('editEmail', email);
+      setVal('profileWeightSelect', String(state.weightKg));
+      setVal('profileCitySelect', state.city);
+      setVal('profileAddressInput', state.savedAddress);
+      setVal('checkoutAddress', state.savedAddress);
+
+      const hBtn = getEl('headerAvatarBtn'), pImg = getEl('profileAvatarImg'), pInit = getEl('profileAvatarInitials');
+      if (state.profilePhoto) {
+        if (hBtn) hBtn.innerHTML = `<img src="${state.profilePhoto}" class="w-full h-full object-cover" alt="Me" />`;
+        if (pImg) { pImg.src = state.profilePhoto; pImg.classList.remove('hidden'); }
+        pInit?.classList.add('hidden');
+      } else {
+        if (hBtn) hBtn.textContent = initials;
+        if (pInit) { pInit.textContent = initials; pInit.classList.remove('hidden'); }
+        pImg?.classList.add('hidden');
+      }
+
+      const badge = getEl('profilePlanBadge');
+      if (badge) {
+        badge.textContent = state.membershipExpired ? 'EXPIRED' : state.activePlan;
+        badge.className = state.membershipExpired
+          ? 'text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-red-500 text-white'
+          : 'text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full bg-lime text-appBg';
+      }
+      const mStatus = getEl('profileMembershipStatusText');
+      if (mStatus) {
+        mStatus.textContent = state.membershipExpired ? `Expired • ${state.activePlan}` : `Active • ${state.activePlan}`;
+        mStatus.className = state.membershipExpired ? 'text-xs font-extrabold text-red-400 mt-0.5' : 'text-xs font-extrabold text-lime mt-0.5';
+      }
+      setTxt('profileExpiryDateText', state.membershipExpired ? 'Expired — renew to restore coaching & refill perks.' : `Valid until: ${state.membershipExpiryDate}`);
+      getEl('expiryBanner')?.classList.toggle('hidden', !state.user || !state.membershipExpired);
+
+      const qty = state.cart.reduce((s, i) => s + i.qty, 0);
+      const cb = getEl('cartBadgeCount');
+      if (cb) { cb.textContent = qty; cb.classList.toggle('hidden', qty === 0); }
+    }
+
+    // ===================== NAVIGATION =====================
+    function switchTab(tab) {
+      ['shop', 'coach', 'scan', 'orders', 'profile'].forEach(t => {
+        getEl(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+        const btn = getEl(`nav-${t}`);
+        btn?.classList.toggle('text-lime', t === tab);
+        btn?.classList.toggle('text-slate-400', t !== tab);
+      });
+      if (tab === 'coach') { renderTrackerUI(); renderCoachDirectory(); renderSelectedCoachProfile(); }
+      if (tab === 'orders') renderOrders();
+    }
+
+    // ===================== SHOP & OFFERS =====================
+    function renderFestival() {
+      const f = getActiveFestivalOffer();
+      setTxt('festTag', f.tag); setTxt('festTitle', f.title); setTxt('festDesc', f.desc); setTxt('festCode', f.code); setTxt('festEmoji', f.emoji);
+      getEl('upcomingOfferCard')?.classList.toggle('hidden', isMakarSankrantiLive());
+    }
+    function copyFestivalCode() {
+      const f = getActiveFestivalOffer();
+      setVal('promoInput', f.code); copyText(f.code, `Copied ${f.code}!`);
+    }
+    function openProductDetailsModal(code) {
+      const f = QR_FLAVOURS[code]; if (!f) return;
+      const card = getEl('qrUnlockCard'); if (card) card.style.borderColor = f.color;
+      setTxt('qrUnlockCode', f.code); setTxt('qrUnlockEmoji', f.emoji); setTxt('qrUnlockName', f.name);
+      const tag = getEl('qrUnlockTag');
+      if (tag) { tag.textContent = 'SUPPLEMENT FACTS & INGREDIENTS'; tag.style.color = f.color; }
+      const container = getEl('qrSupplementFactsContainer');
+      if (container) container.innerHTML = buildFlavourPhotoHTML(f, 'back') + buildSupplementFactsHTML();
+      openModal('qrUnlockModal');
+    }
+
+    function buildFlavourPhotoHTML(f, side = 'back') {
+      const src = side === 'back' ? f.backImg : f.img;
+      const label = side === 'back' ? 'Back Label • Supplement Facts & Ingredients' : 'Front Bottle View';
+      if (!src) return '';
+      return `
+        <div class="mb-3 rounded-2xl overflow-hidden border border-borderDark bg-appBg">
+          <div class="relative">
+            <img src="${src}" alt="${f.name} ${label}" class="w-full max-h-56 object-contain bg-[#0A0E17]" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+            <div class="hidden p-4 text-center space-y-1 bg-cardAlt/60">
+              <div class="text-3xl">${f.emoji}</div>
+              <p class="text-[11px] font-bold text-slate-200">${f.name} (${label})</p>
+              <p class="text-[10px] text-slate-400">Place <span class="text-lime font-mono">${src}</span> in the same folder as this HTML file to display this photo.</p>
+            </div>
+          </div>
+          <p class="text-[9px] font-bold uppercase tracking-wider text-center text-slate-400 py-1.5 border-t border-borderDark">${label}</p>
+        </div>
+      `;
+    }
+
+    function renderProducts() {
+      const pg = getEl('productsGrid');
+      if (pg) pg.innerHTML = PRODUCTS.map(p => `
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-2.5">
+          <div class="flex items-start gap-3">
+            <div onclick="openProductDetailsModal('${p.code}')" class="w-16 h-20 rounded-2xl flex items-center justify-center shrink-0 border overflow-hidden cursor-pointer relative" style="background:${p.color}18;border-color:${p.color}55">
+              <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+              <span class="hidden text-2xl">${p.emoji}</span>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between gap-1">
+                <h4 onclick="openProductDetailsModal('${p.code}')" class="text-sm font-black truncate cursor-pointer hover:underline">${p.name}</h4>
+                <span class="text-[11px] font-bold text-amberGold shrink-0">★ ${p.rating}</span>
+              </div>
+              <p class="text-[10px] text-slate-400">${p.desc}</p>
+              <div class="flex items-center justify-between mt-2">
+                <div><span class="text-sm font-black" style="color:${p.color}">₹${p.price}</span> <span class="text-[10px] text-slate-500 line-through">₹${p.mrp}</span></div>
+                <div class="flex gap-1.5">
+                  <button onclick="openProductDetailsModal('${p.code}')" class="px-2.5 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold text-cyan">Facts</button>
+                  <button onclick="addToCart('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-lime text-appBg text-[11px] font-black active:scale-95 transition">Add to Cart</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-appBg rounded-2xl px-3 py-2 border border-borderDark flex items-center justify-between gap-2 text-[10px]">
+            <span class="text-slate-300 truncate">“${p.reviews[0].text}” — <strong>${p.reviews[0].user}</strong></span>
+            <button onclick="openReviewModal('${p.id}','${p.name}')" class="text-cyan font-bold shrink-0 underline">Write Review</button>
+          </div>
+        </div>`).join('');
+
+      const hg = getEl('hampersGrid');
+      if (hg) hg.innerHTML = HAMPERS.map(h => `
+        <div class="bg-gradient-to-r from-cardAlt to-cardBg rounded-2xl p-3.5 border border-cyan/30 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="text-2xl">${h.emoji}</span>
+            <div class="min-w-0">
+              <h4 class="text-xs font-black truncate">${h.name}</h4>
+              <p class="text-[10px] text-slate-400 truncate">${h.desc}</p>
+              <p class="text-xs font-black text-lime mt-0.5">₹${h.price} <span class="text-[10px] text-slate-500 line-through font-normal">₹${h.mrp}</span></p>
+            </div>
+          </div>
+          <button onclick="addToCart('${h.id}')" class="px-3 py-2 rounded-xl bg-cyan text-appBg text-[11px] font-black shrink-0">Add +</button>
+        </div>`).join('');
+    }
+    function renderStores() {
+      const city = getEl('storeCityFilter')?.value || 'All';
+      const list = city === 'All' ? STORES : STORES.filter(s => s.city === city);
+      const sl = getEl('storesList');
+      if (sl) sl.innerHTML = list.map(s => `
+        <div class="bg-cardBg rounded-2xl p-3 border border-borderDark flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-black truncate">${s.name} <span class="text-slate-400 font-semibold">• ${s.city}</span></p>
+            <p class="text-[10px] text-slate-400 truncate">${s.addr}</p>
+          </div>
+          <span class="text-[9px] font-black px-2 py-1 rounded-full bg-lime/15 text-lime shrink-0">${s.stock}</span>
+        </div>`).join('');
+    }
+    function openReviewModal(id, name) { reviewTargetId = id; setTxt('reviewModalTitle', `Review ${name}`); openModal('reviewModal'); }
+    function submitReview() {
+      const txt = getEl('reviewText')?.value.trim();
+      const rating = Number(getEl('reviewRating')?.value || 5);
+      if (!txt) return toast('Write a short comment first');
+      const prod = PRODUCTS.find(p => p.id === reviewTargetId);
+      if (prod) prod.reviews.unshift({ user: state.user?.name || 'Guest', rating, text: txt });
+      setVal('reviewText', ''); closeModal('reviewModal'); renderProducts(); toast('⭐ Review added!');
+    }
+
+    // ===================== CART & CHECKOUT =====================
+    function addToCart(id) {
+      const item = [...PRODUCTS, ...HAMPERS].find(x => x.id === id); if (!item) return;
+      const ex = state.cart.find(c => c.id === id);
+      if (ex) ex.qty++; else state.cart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+      saveState(); toast(`🛒 Added ${item.name} bottle`);
+    }
+    function changeQty(id, delta) {
+      const ex = state.cart.find(c => c.id === id); if (!ex) return;
+      ex.qty += delta; if (ex.qty <= 0) state.cart = state.cart.filter(c => c.id !== id);
+      saveState(); renderCartDrawer();
+    }
+    function openCartDrawer() { renderCartDrawer(); openModal('cartDrawer'); }
+    function applyPromo() {
+      const code = (getEl('promoInput')?.value || '').trim().toUpperCase();
+      const promo = PROMO_MAP[code];
+      if (!promo) return toast('Invalid code (try NEWYEAR2027 / SANKRANTI27)');
+      state.appliedPromo = promo; saveState(); renderCartDrawer(); toast(`Applied ${promo.code} (${promo.discountPct}% OFF)!`);
+    }
+    function getCartTotals() {
+      const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+      const promoDisc = state.appliedPromo ? Math.round(subtotal * (state.appliedPromo.discountPct / 100)) : 0;
+      const coinDisc = (getEl('redeemCoinsCheck')?.checked && state.coins >= 100 && subtotal > 0) ? 50 : 0;
+      const total = Math.max(0, subtotal - promoDisc - coinDisc);
+      return { subtotal, promoDisc, coinDisc, total };
+    }
+    function renderCartDrawer() {
+      const list = getEl('cartItemsList'), totalsBox = getEl('cartTotalsBox');
+      if (!list || !totalsBox) return;
+      if (!state.cart.length) { list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Your cart is empty.</p>`; totalsBox.innerHTML = ''; return; }
+      list.innerHTML = state.cart.map(c => {
+        const prod = PRODUCTS.find(p => p.id === c.id);
+        const thumb = prod?.img
+          ? `<img src="${prod.img}" alt="${c.name}" class="w-10 h-12 rounded-xl object-cover border border-borderDark shrink-0" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" /><span class="hidden w-10 h-12 rounded-xl bg-cardAlt flex items-center justify-center text-lg shrink-0">${prod.emoji}</span>`
+          : `<span class="w-10 h-12 rounded-xl bg-cardAlt flex items-center justify-center text-lg shrink-0">🎁</span>`;
+        return `
+        <div class="bg-appBg rounded-2xl p-3 border border-borderDark flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${thumb}
+            <div class="min-w-0"><p class="text-xs font-black truncate">${c.name}</p><p class="text-[10px] text-lime font-bold">₹${c.price} × ${c.qty}</p></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button onclick="changeQty('${c.id}',-1)" class="w-6 h-6 rounded-lg bg-cardBg font-black text-xs">-</button>
+            <span class="text-xs font-bold">${c.qty}</span>
+            <button onclick="changeQty('${c.id}',1)" class="w-6 h-6 rounded-lg bg-lime text-appBg font-black text-xs">+</button>
+          </div>
+        </div>`;
+      }).join('');
+      const { subtotal, promoDisc, coinDisc, total } = getCartTotals();
+      totalsBox.innerHTML = `
+        <div class="flex justify-between text-slate-300"><span>Subtotal</span><span>₹${subtotal}</span></div>
+        ${promoDisc ? `<div class="flex justify-between text-lime"><span>Promo (${state.appliedPromo.code})</span><span>-₹${promoDisc}</span></div>` : ''}
+        ${coinDisc ? `<div class="flex justify-between text-amberGold"><span>Coins Redeemed (100)</span><span>-₹${coinDisc}</span></div>` : ''}
+        <div class="flex justify-between font-black text-white pt-1.5 border-t border-borderDark"><span>Total Payable</span><span>₹${total}</span></div>
+      `;
+    }
+    function fillGpsAddress(inputId) {
+      setVal(inputId, `GPS Verified • Near ${state.city} City Center, India`);
+      toast('📍 Precise GPS location added!');
+    }
+    function placeOrder() {
+      if (!state.cart.length) return toast('Add at least 1 bottle to cart');
+      const addr = (getEl('checkoutAddress')?.value || '').trim();
+      if (!addr) return toast('Enter a delivery address');
+      const payEl = document.querySelector('input[name="payMethod"]:checked');
+      const payMethod = payEl ? payEl.value : 'UPI';
+      const { coinDisc, total } = getCartTotals();
+      const itemsStr = state.cart.map(c => `${c.qty}× ${c.name}`).join(', ');
+      const newOrder = {
+        id: 'ORD-' + new Date().getFullYear() + '-' + Math.floor(100 + Math.random() * 899),
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        items: itemsStr,
+        total,
+        payMethod,
+        address: addr,
+        status: 'Order Placed'
+      };
+      if (coinDisc) state.coins = Math.max(0, state.coins - 100);
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.appliedPromo = null;
+      state.savedAddress = addr;
+      const rc = getEl('redeemCoinsCheck'); if (rc) rc.checked = false;
+      saveState(); closeModal('cartDrawer'); setOrderFilter('Order Placed'); switchTab('orders');
+      toast('🎉 Order placed successfully!');
+    }
+
+    // ===================== ORDERS =====================
+    function setOrderFilter(status) {
+      orderFilter = status;
+      const pBtn = getEl('orderTab-placed'), dBtn = getEl('orderTab-delivered');
+      if (pBtn) pBtn.className = status === 'Order Placed' ? 'py-2 rounded-xl text-xs font-black bg-lime text-appBg transition' : 'py-2 rounded-xl text-xs font-bold text-slate-400 transition';
+      if (dBtn) dBtn.className = status === 'Order Delivered' ? 'py-2 rounded-xl text-xs font-black bg-cyan text-appBg transition' : 'py-2 rounded-xl text-xs font-bold text-slate-400 transition';
+      renderOrders();
+    }
+    function markOrderDelivered(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (o) { o.status = 'Order Delivered'; saveState(); renderOrders(); toast(`✅ ${id} marked Delivered`); }
+    }
+    function renderOrders() {
+      setTxt('countPlaced', state.orders.filter(o => o.status === 'Order Placed').length);
+      setTxt('countDelivered', state.orders.filter(o => o.status === 'Order Delivered').length);
+      const list = state.orders.filter(o => o.status === orderFilter);
+      const box = getEl('ordersList'); if (!box) return;
+      if (!list.length) { box.innerHTML = `<div class="bg-cardBg rounded-2xl p-6 text-center text-xs text-slate-400 border border-borderDark">No orders in "${orderFilter}".</div>`; return; }
+      box.innerHTML = list.map(o => {
+        const isDeliv = o.status === 'Order Delivered', step = isDeliv ? 4 : 2;
+        const matchedProd = PRODUCTS.find(p => (o.items || '').toLowerCase().includes(p.name.toLowerCase()));
+        const orderThumb = matchedProd?.img
+          ? `<img src="${matchedProd.img}" alt="${matchedProd.name}" class="w-10 h-12 rounded-xl object-cover border border-borderDark shrink-0" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" /><span class="hidden w-10 h-12 rounded-xl bg-appBg flex items-center justify-center text-lg shrink-0">${matchedProd.emoji}</span>`
+          : `<span class="w-10 h-12 rounded-xl bg-appBg flex items-center justify-center text-lg shrink-0">📦</span>`;
+        return `
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-3">
+          <div class="flex justify-between items-start gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${orderThumb}
+              <div class="min-w-0"><p class="text-xs font-black">${o.id} <span class="text-slate-400 font-semibold">• ${o.date}</span></p><p class="text-[11px] text-slate-200 mt-0.5 truncate">${o.items}</p></div>
+            </div>
+            <span class="text-[9px] font-black uppercase px-2.5 py-1 rounded-full shrink-0 ${isDeliv ? 'bg-cyan/15 text-cyan' : 'bg-lime/15 text-lime'}">${o.status}</span>
+          </div>
+          <div class="space-y-1">
+            <div class="grid grid-cols-4 gap-1">${[1,2,3,4].map(i => `<div class="h-1.5 rounded-full ${i <= step ? (isDeliv ? 'bg-cyan' : 'bg-lime') : 'bg-white/10'}"></div>`).join('')}</div>
+            <div class="flex justify-between text-[9px] text-slate-400 font-semibold"><span>Placed</span><span>Packed</span><span>Shipped</span><span>Delivered</span></div>
+          </div>
+          <div class="flex justify-between text-[11px]"><span class="text-slate-400">💳 ${o.payMethod}</span><span class="font-black text-white">₹${o.total}</span></div>
+          <p class="text-[10px] text-slate-400">📍 ${o.address}</p>
+          ${!isDeliv ? `<button onclick="markOrderDelivered('${o.id}')" class="w-full py-2 rounded-xl bg-white/10 hover:bg-cyan hover:text-appBg text-[10px] font-extrabold transition">Mark Delivered (Demo)</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    // ===================== COACH MODULE =====================
+    function setCoachRole(role) {
+      const isUser = role === 'user';
+      const uBtn = getEl('cmRole-user'), cBtn = getEl('cmRole-coach');
+      if (uBtn) uBtn.className = isUser ? 'px-2.5 py-1 rounded-full text-[10px] font-black bg-lime text-appBg transition' : 'px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-400 transition';
+      if (cBtn) cBtn.className = !isUser ? 'px-2.5 py-1 rounded-full text-[10px] font-black bg-cyan text-appBg transition' : 'px-2.5 py-1 rounded-full text-[10px] font-bold text-slate-400 transition';
+      getEl('cmUserNav')?.classList.toggle('hidden', !isUser);
+      getEl('cmPane-portal')?.classList.toggle('hidden', isUser);
+      if (isUser) switchCoachSubTab('dashboard');
+      else {
+        ['find', 'profile', 'dashboard'].forEach(p => getEl(`cmPane-${p}`)?.classList.add('hidden'));
+        const clBox = getEl('cmClientsList');
+        if (clBox) clBox.innerHTML = CM_CLIENTS.map(cl => `
+          <div class="bg-cardBg rounded-2xl p-3.5 border ${cl.redFlag ? 'border-red-500/40' : 'border-borderDark'} flex items-center justify-between gap-2">
+            <div><p class="text-xs font-black">${cl.name}</p><p class="text-[10px] text-slate-400">${cl.city} • ${cl.status}</p></div>
+            <button onclick="toast('Reminder sent to ${cl.name}!')" class="px-3 py-1.5 rounded-xl ${cl.redFlag ? 'bg-red-500/20 text-red-300' : 'bg-lime/15 text-lime'} text-[10px] font-extrabold">${cl.redFlag ? '⚠ Alert' : '🔥 ' + cl.streak + 'd'}</button>
+          </div>`).join('');
+      }
+    }
+    function switchCoachSubTab(sub) {
+      ['dashboard', 'find', 'profile'].forEach(s => {
+        getEl(`cmPane-${s}`)?.classList.toggle('hidden', s !== sub);
+        const btn = getEl(`cmSub-${s}`);
+        if (btn) btn.className = s === sub ? 'py-2 rounded-xl text-[10px] font-black bg-lime text-appBg transition' : 'py-2 rounded-xl text-[10px] font-bold text-slate-400 transition';
+      });
+      if (sub === 'find') renderCoachDirectory();
+      if (sub === 'profile') renderSelectedCoachProfile();
+      if (sub === 'dashboard') renderTrackerUI();
+    }
+    function cmAutoDetectCity() { setVal('cmSearch', state.city); renderCoachDirectory(); toast(`Detected ${state.city}`); }
+    function renderCoachDirectory() {
+      const sc = getEl('cmSpecialtyChips');
+      if (sc) sc.innerHTML = SPECIALTIES.map(sp => `<button onclick="cmActiveSpec='${sp}';renderCoachDirectory()" class="shrink-0 px-3 py-1 rounded-full text-[10px] font-bold border ${sp === cmActiveSpec ? 'bg-lime text-appBg border-lime font-black' : 'bg-cardBg text-slate-300 border-borderDark'}">${sp}</button>`).join('');
+      const q = (getEl('cmSearch')?.value || '').trim().toLowerCase();
+      const list = COACHES.filter(c => (cmActiveSpec === 'All' || c.tags.includes(cmActiveSpec)) && (!q || c.city.toLowerCase().includes(q) || c.gym.toLowerCase().includes(q) || c.name.toLowerCase().includes(q)));
+      const grid = getEl('cmCoachesList');
+      if (grid) grid.innerHTML = list.map(c => `
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-2xl bg-cardAlt border border-lime/30 text-lime font-black text-xs flex items-center justify-center shrink-0">${c.initials}</div>
+              <div class="min-w-0">
+                <h4 class="text-sm font-black truncate">${c.name} <span class="text-cyan text-xs">✓</span></h4>
+                <p class="text-[10px] text-slate-400 truncate">${c.city} • ${c.exp} yrs • ${c.gym}</p>
+              </div>
+            </div>
+            <span class="text-[11px] font-bold text-amberGold shrink-0">★ ${c.rating}</span>
+          </div>
+          <p class="text-[11px] bg-appBg rounded-xl px-3 py-2 border border-borderDark text-slate-300"><strong class="text-lime">Protocol:</strong> ${c.protocol}</p>
+          <div class="flex flex-wrap gap-1">${c.askAbout.map(t => `<span class="text-[9px] font-semibold px-2 py-0.5 rounded-full bg-white/5 text-slate-300">${t}</span>`).join('')}</div>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+            <span>Pro: <strong class="text-lime">₹${c.proPrice}/mo</strong></span>
+            <span>Elite: <strong class="text-cyan">₹${c.elitePrice}/mo</strong></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="cmViewingCoachId='${c.id}';switchCoachSubTab('profile')" class="py-2 rounded-xl bg-white/10 text-white text-xs font-bold">View Profile</button>
+            <button onclick="selectCoachAndAssign('${c.id}')" class="py-2 rounded-xl bg-lime text-appBg text-xs font-extrabold">Select Coach</button>
+          </div>
+        </div>`).join('') || `<p class="text-center text-xs text-slate-400 py-4">No coaches found.</p>`;
+    }
+    function selectCoachAndAssign(id) {
+      state.assignedCoachId = id; cmViewingCoachId = id; saveState();
+      toast(`✅ ${getAssignedCoach().name} is now your Coach!`); switchCoachSubTab('dashboard');
+    }
+    function renderSelectedCoachProfile() {
+      const c = COACHES.find(x => x.id === cmViewingCoachId) || getAssignedCoach();
+      const pc = getEl('cmProfileCard');
+      if (pc) pc.innerHTML = `
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-lime/15 border border-lime/40 text-lime font-black flex items-center justify-center">${c.initials}</div>
+            <div><h3 class="text-base font-black">${c.name} <span class="text-cyan text-sm">✓</span></h3><p class="text-xs text-slate-400">${c.city} • ${c.gym} • ★ ${c.rating}</p></div>
+          </div>
+          <p class="text-xs text-slate-300">${c.bio}</p>
+          <div class="bg-appBg rounded-xl p-2.5 border border-lime/30 text-xs"><strong class="text-lime">Signature Protocol:</strong> ${c.protocol}</div>
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-cyan mb-1.5">Ask me anything about...</p>
+            <div class="flex flex-wrap gap-1.5">${c.askAbout.map(t => `<span class="text-[10px] font-bold px-2.5 py-1 rounded-full bg-cyan/10 border border-cyan/30 text-cyan">${t}</span>`).join('')}</div>
+          </div>
+          <button onclick="openCallModal('${c.name}')" class="w-full py-2.5 rounded-xl bg-cyan text-appBg text-xs font-extrabold">📅 Book Free 10-Min Intro Call</button>
+        </div>`;
+
+      const mc = getEl('cmMembershipCards');
+      if (mc) mc.innerHTML = `
+        <div><h3 class="text-sm font-black">Membership Rates for ${c.name}</h3><p class="text-[10px] text-slate-400">Unique monthly coaching rates for ${c.city}.</p></div>
+        <div class="bg-cardBg rounded-3xl p-4 border border-borderDark space-y-2">
+          <div class="flex items-start justify-between">
+            <div><span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-white/10 text-slate-300">QR Unlock</span><h4 class="text-sm font-black mt-1">Basic (QR Unlock)</h4></div>
+            <div class="text-right"><p class="text-base font-black">FREE</p><p class="text-[9px] text-slate-400">with bottle</p></div>
+          </div>
+          <button onclick="activateMembership('Basic (QR Unlock)')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-extrabold">Activate Free via QR</button>
+        </div>
+        <div class="bg-gradient-to-br from-[#13241C] to-cardBg rounded-3xl p-4 border-2 border-lime/60 space-y-2 relative">
+          <span class="absolute top-3 right-3 text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-lime text-appBg">Popular</span>
+          <h4 class="text-sm font-black text-lime">Pro Hydration Pass</h4>
+          <p class="text-xl font-black">₹${c.proPrice}<span class="text-xs font-semibold text-slate-400">/month</span></p>
+          <p class="text-[11px] text-slate-200">✓ 1:1 chat with ${c.name} &amp; 15% off bottle refills</p>
+          <button onclick="activateMembership('Pro Hydration Pass (₹${c.proPrice}/mo)')" class="w-full py-2.5 rounded-xl bg-lime text-appBg text-xs font-extrabold">Start Pro Pass</button>
+        </div>
+        <div class="bg-gradient-to-br from-[#112236] to-cardBg rounded-3xl p-4 border border-cyan/50 space-y-2">
+          <div class="flex items-start justify-between">
+            <div><span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-cyan/20 text-cyan">All-Inclusive</span><h4 class="text-sm font-black text-cyan mt-1">Elite 1:1 Transformation</h4></div>
+            <div class="text-right"><p class="text-xl font-black">₹${c.elitePrice}</p><p class="text-[9px] text-slate-400">/month</p></div>
+          </div>
+          <p class="text-[11px] text-slate-200">✓ Dedicated coaching, video calls &amp; 1 free monthly bottle</p>
+          <button onclick="activateMembership('Elite 1:1 Transformation (₹${c.elitePrice}/mo)')" class="w-full py-2.5 rounded-xl bg-cyan text-appBg text-xs font-extrabold">Join Elite 1:1</button>
+        </div>`;
+    }
+    function activateMembership(plan) {
+      state.assignedCoachId = cmViewingCoachId; state.activePlan = plan; state.membershipExpired = false;
+      state.membershipExpiryDate = new Date(Date.now() + 30 * 86400000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      saveState(); toast(`🎉 ${plan} activated with ${getAssignedCoach().name}!`); switchCoachSubTab('dashboard');
+    }
+    function simulateMembershipExpiry() {
+      state.membershipExpired = true; saveState(); setTxt('expiryModalPlan', state.activePlan);
+      openModal('expiryModal'); toast('⚠️ Membership marked expired (demo)');
+    }
+    function openRenewFlow() { switchTab('coach'); if (state.role === 'coach') setCoachRole('user'); switchCoachSubTab('profile'); }
+
+    // ===================== MY TRACKER & WATER TABLE =====================
+    function updateWeightTable(val) {
+      const row = getWaterRowByWeight(val);
+      state.weightKg = row.kg;
+      setVal('profileWeightSelect', String(row.kg));
+      setTxt('selectedWeightBadge', row.label);
+      const listEl = getEl('waterGuideList');
+      if (listEl) {
+        listEl.innerHTML = WATER_TABLE.map(r => {
+          const active = r.id === row.id;
+          return `
+            <button type="button" onclick="updateWeightTable(${r.kg})" class="w-full px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition active:scale-[0.98] ${active ? 'bg-lime/15 border-lime text-lime shadow-[0_0_12px_rgba(163,255,18,0.18)]' : 'bg-appBg border-borderDark text-slate-300 hover:border-slate-600'}">
+              <span class="text-[11px] font-black">${r.label}</span>
+              <div class="text-right leading-tight">
+                <p class="text-[11px] font-extrabold ${active ? 'text-lime' : 'text-white'}">${r.water}</p>
+                <p class="text-[9px] ${active ? 'text-lime/90' : 'text-slate-400'}">${r.glasses}</p>
+              </div>
+            </button>`;
+        }).join('');
+      }
+      renderTrackerUI();
+      saveState();
+    }
+    function changeCity(c) { state.city = c; saveState(); renderTrackerUI(); toast(`City updated to ${c}`); }
+    function renderTrackerUI() {
+      const coach = getAssignedCoach();
+      const row = getWaterRowByWeight(state.weightKg);
+      const dayIdx = getDayOfYear() % DAILY_NOTES_28.length;
+      setTxt('trackerCoachInitials', coach.initials);
+      setTxt('trackerCoachName', `Your Coach: ${coach.name}`);
+      setTxt('trackerCoachMeta', `${coach.city} • ${state.activePlan}`);
+      setTxt('trackerChatBtnText', `Chat with ${coach.name}`);
+      setTxt('noteCoachName', coach.name);
+      setTxt('dailyNoteDayBadge', `Day ${dayIdx + 1} / 28`);
+      setTxt('dailyNoteDate', new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+      setTxt('dailyNoteText', DAILY_NOTES_28[dayIdx]);
+      setTxt('trackerCityLabel', state.city);
+      setTxt('selectedWeightBadge', row.label);
+      setTxt('cmWaterCur', state.waterL);
+      setTxt('cmWaterGoal', row.goalL);
+      const bar = getEl('cmWaterBar');
+      if (bar) bar.style.width = `${Math.min(100, (state.waterL / row.goalL) * 100)}%`;
+      setTxt('cmChewCur', state.chewTaken);
+      setTxt('trackerStreak', state.streak);
+    }
+    function cmAddWater() { state.waterL = +(state.waterL + 0.25).toFixed(2); saveState(); renderTrackerUI(); toast('💧 +250ml logged!'); }
+    function cmLogChew() {
+      if (state.chewTaken < 2) { state.chewTaken++; saveState(); renderTrackerUI(); toast('⚡ Chewable logged!'); }
+      else toast('✅ Daily chewable goal complete!');
+    }
+
+    // ===================== BOOK CALL =====================
+    function openCallModal(name) {
+      setTxt('callCoachName', name);
+      const today = new Date().toISOString().split('T')[0];
+      const inp = getEl('callDateInput');
+      if (inp) { inp.min = today; if (!inp.value) inp.value = today; }
+      openModal('callModal');
+    }
+    function selectSlot(btn, slot) {
+      selectedSlot = slot;
+      document.querySelectorAll('.slot-btn').forEach(b => b.className = 'slot-btn py-2 rounded-xl bg-appBg border border-borderDark text-slate-300 text-[11px] font-bold');
+      btn.className = 'slot-btn py-2 rounded-xl bg-lime/15 border border-lime text-lime text-[11px] font-bold';
+    }
+    function confirmCallBooking() {
+      const coachName = getEl('callCoachName')?.textContent || 'Coach';
+      const dateVal = getEl('callDateInput')?.value;
+      if (!dateVal) return toast('Please choose a date');
+      state.bookedCalls.unshift({ coach: coachName, date: dateVal, time: selectedSlot });
+      saveState(); closeModal('callModal');
+      toast(`📞 Call booked with ${coachName} on ${dateVal} at ${selectedSlot}!`);
+    }
+
+    // ===================== SMART 1:1 COACH CHAT =====================
+    function getSmartCoachReply(raw, coach) {
+      const q = raw.toLowerCase().trim();
+      if (/\b(thank\s*you|thankyou|thanks|thx|ty|dhanyawad|shukriya)\b/.test(q)) {
+        return `You're most welcome! Always happy to help. 😊`;
+      }
+      if (q.includes('leg day') || q.includes('leg') || q.includes('squat')) {
+        return `[${coach.name}] For leg day, follow my protocol: "${coach.protocol}". Sip 250ml water between heavy squat sets to prevent fatigue.`;
+      }
+      if (q.includes('chewable') || q.includes('tablet') || q.includes('bottle') || q.includes('dose')) {
+        return `[${coach.name}] One ChewLytes serving is 2 tablets (3.2 g) with 100 mg Sodium, 30 mg Potassium, 6 mg Magnesium, and 10 mg Calcium — zero shaker needed!`;
+      }
+      if (q.includes('cramp') || q.includes('dard') || q.includes('calf')) {
+        return `[${coach.name}] Cramps usually mean low sodium + magnesium. Chew 2 tablets immediately and sip 300ml water slowly.`;
+      }
+      if (q.includes('water') || q.includes('paani') || q.includes('glass')) {
+        const row = getWaterRowByWeight(state.weightKg);
+        return `[${coach.name}] For your weight range (${row.label}), target ${row.water} daily (${row.glasses} of 250 ml). Add +350–500 ml per 30 min of intense workout!`;
+      }
+      if (q.includes('diet') || q.includes('food') || q.includes('protein') || q.includes('khana')) {
+        return `[${coach.name}] Keep your Indian diet clean & protein-rich (dal, paneer, eggs, sprouts). Pair high-protein meals with extra water and ChewLytes bottles.`;
+      }
+      return `[${coach.name} • ${coach.tags[0]}] Ask me anything about ${coach.askAbout.join(', ')} — or try leg day, chewables, cramps, water intake, or diet!`;
+    }
+
+    // ===================== AI ASSISTANT SUPPORT CHAT =====================
+    function getAiReply(rawMsg) {
+      const msg = rawMsg.toLowerCase().trim();
+      if (/\b(thank\s*you|thankyou|thanks|thx|ty|dhanyawad|shukriya)\b/.test(msg)) {
+        return "You're most welcome! 😊 Kuch aur chahiye ho toh bata dena.";
+      }
+      if (/^(hi|hello|hey|namaste|hlo|suno)\b/.test(msg)) {
+        return "Hey! 👋 Main ChewLytes AI Assistant hoon. Coach arrange karna ho, bottle flavours/ingredients, water intake, orders, ya nearby store jaanna ho toh seedha poochhein!";
+      }
+      if (msg.includes('coach') || msg.includes('trainer') || msg.includes('arrange')) {
+        if (msg.includes('saharanpur')) return "Saharanpur mein best match hai <strong>Coach Vikram Rathore</strong> (Rox Fit Fuel, Court Road) — Pro ₹499/mo, Elite ₹1,999/mo.";
+        if (msg.includes('bahadrabad') || msg.includes('haridwar')) return "Bahadrabad / Haridwar ke liye <strong>Coach Arjun Rawat</strong> (Tiger Fitness) available hain — Pro ₹699/mo, Elite ₹2,799/mo.";
+        if (msg.includes('delhi')) return "Delhi-NCR mein <strong>Coach Rhea Kapoor</strong> (Capital Iron Gym & Fuel) available hain — Pro ₹799/mo, Elite ₹3,299/mo.";
+        if (msg.includes('dehradun')) return "Dehradun ke liye verified coach <strong>Rohan Negi</strong> (Fit & Burn Fitness Gym) hain — Pro ₹599/mo, Elite ₹2,499/mo.";
+        return "Bilkul! City batayein (Saharanpur, Bahadrabad, Haridwar, Delhi-NCR, ya Dehradun) ya seedha <strong>Coach tab → Find Coach</strong> kholein.";
+      }
+      if (msg.includes('store') || msg.includes('dukaan') || msg.includes('near')) {
+        return "Partner stores: • <strong>Bahadrabad:</strong> Tiger Fitness • <strong>Saharanpur:</strong> Rox Fit Fuel (Court Rd) • <strong>Haridwar:</strong> Ganga Pulse Fitness & Nutrition • <strong>Delhi-NCR:</strong> Capital Iron Gym & Fuel • <strong>Dehradun:</strong> Fit & Burn Fitness Gym.";
+      }
+      if (msg.includes('flavour') || msg.includes('ingredient') || msg.includes('price') || msg.includes('bottle')) {
+        return "3 Bottles (30 servings per bottle): <strong>Chatpata Nimbu-Masala (₹349)</strong>, <strong>Tangy Kala Khatta (₹349)</strong>, <strong>Zesty Orange + 15mg Caffeine (₹399)</strong>. Non-GMO, Gluten-Free, Vegan, 100 mg Sodium per 2 tablets!";
+      }
+      if (msg.includes('water') || msg.includes('paani') || msg.includes('kg')) {
+        return "Daily Water Guide (250ml glasses): <strong>50–55kg:</strong> 2.0–2.5L (8–10) • <strong>60–65kg:</strong> 2.4–2.9L (10–12) • <strong>70–75kg:</strong> 2.8–3.4L (11–14) • <strong>80–85kg:</strong> 3.2–3.8L (13–15) • <strong>90–95kg:</strong> 3.6–4.3L • <strong>95–100kg:</strong> 3.8–4.5L (15–18).";
+      }
+      if (msg.includes('order') || msg.includes('track') || msg.includes('delivery')) {
+        return "Apne placed & delivered orders dekhne ke liye neeche <strong>Orders</strong> tab par tap karein — wahan 4-step live order tracking milegi.";
+      }
+      if (msg.includes('membership') || msg.includes('plan') || msg.includes('renew')) {
+        return "Har coach ke alag rates hain: Pro Hydration Pass ₹499–₹799/mo aur Elite 1:1 Transformation ₹1,999–₹3,299/mo. Basic QR Unlock bilkul FREE hai!";
+      }
+      return "Aap mujhse <strong>Coach arrange karne</strong>, <strong>Bottle Flavours & Ingredients</strong>, <strong>Nearby Stores</strong>, <strong>Water Intake</strong>, <strong>Orders</strong>, ya <strong>Memberships</strong> ke baare mein seedha pooch sakte hain.";
+    }
+
+    function openCoachChat() {
+      chatContext = 'coach';
+      const coach = getAssignedCoach();
+      setTxt('chatHeaderTitle', `Chat with ${coach.name}`);
+      const box = getEl('chatMessages');
+      if (box) box.innerHTML = `<div class="mr-auto max-w-[85%] bg-appBg border border-borderDark rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs text-slate-200">Hi! I'm <strong>${coach.name}</strong>. Ask me anything about <strong>${coach.askAbout.join(', ')}</strong> — or leg day, chewables, cramps, water intake, or diet!</div>`;
+      openModal('chatDrawer');
+    }
+    function openSupportChat() {
+      chatContext = 'support';
+      setTxt('chatHeaderTitle', 'ChewLytes AI Assistant');
+      const box = getEl('chatMessages');
+      if (box) box.innerHTML = `<div class="mr-auto max-w-[85%] bg-appBg border border-borderDark rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs text-slate-200">Hey! Main ChewLytes AI Assistant hoon. Coach arrange karna ho, bottle facts/price, water intake, ya nearby store jaanna ho toh seedha poochhein!</div>`;
+      openModal('chatDrawer');
+    }
+    function sendChatMsg(e) {
+      e.preventDefault();
+      const inp = getEl('chatInput');
+      const v = (inp?.value || '').trim(); if (!v) return; inp.value = '';
+      const box = getEl('chatMessages'); if (!box) return;
+      box.innerHTML += `<div class="ml-auto max-w-[80%] bg-lime text-appBg rounded-2xl rounded-tr-sm px-3.5 py-2 text-xs font-bold">${v}</div>`;
+      box.scrollTop = box.scrollHeight;
+      const reply = chatContext === 'coach' ? getSmartCoachReply(v, getAssignedCoach()) : getAiReply(v);
+      setTimeout(() => {
+        box.innerHTML += `<div class="mr-auto max-w-[85%] bg-appBg border border-borderDark rounded-2xl rounded-tl-sm px-3.5 py-2 text-xs text-slate-200">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 360);
+    }
+
+    // ===================== QR SCANNER =====================
+    function verifyManualQr() {
+      const code = (getEl('manualQrInput')?.value || '').trim().toUpperCase();
+      if (!QR_FLAVOURS[code]) return toast('Unknown code (try CHW-NIMBU-2026)');
+      openQrUnlock(code);
+    }
+    function openQrUnlock(code) {
+      const f = QR_FLAVOURS[code]; if (!f) return toast(`Unknown code: ${code}`);
+      state.coins += 50; saveState();
+      const card = getEl('qrUnlockCard'); if (card) card.style.borderColor = f.color;
+      setTxt('qrUnlockCode', f.code); setTxt('qrUnlockEmoji', f.emoji); setTxt('qrUnlockName', f.name);
+      const tag = getEl('qrUnlockTag');
+      if (tag) { tag.textContent = 'UNLOCKED! +50 COINS'; tag.style.color = f.color; }
+      const container = getEl('qrSupplementFactsContainer');
+      if (container) container.innerHTML = buildFlavourPhotoHTML(f, 'back') + buildSupplementFactsHTML();
+      openModal('qrUnlockModal');
+    }
+
+    // ===================== PROFILE SAVE =====================
+    function saveProfileDetails() {
+      state.user = {
+        name: getEl('editName')?.value.trim() || 'Devansh Chauhan',
+        phone: getEl('editPhone')?.value.trim() || '+91 98765 43210',
+        email: getEl('editEmail')?.value.trim() || 'devansh@chewlytes.in'
+      };
+      saveState(); toast('✅ Profile updated!');
+    }
+    function saveAddressFromProfile() {
+      const a = getEl('profileAddressInput')?.value.trim();
+      if (!a) return toast('Enter an address first');
+      state.savedAddress = a; saveState(); toast('✅ Delivery address saved!');
+    }
+
+    // ===================== INIT =====================
+    window.addEventListener('DOMContentLoaded', () => {
+      applyAuthUI();
+      renderFestival();
+      renderProducts();
+      renderStores();
+      renderOrders();
+      renderCoachDirectory();
+      renderSelectedCoachProfile();
+      updateWeightTable(state.weightKg);
+    });
+  </script>
+</body>
+</html>
