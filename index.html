@@ -1045,7 +1045,16 @@
       }
       syncAllUI();
     }
-
+function removeProfilePhoto() {
+      state.profilePhoto = null;
+      const cam = getEl('inputCameraPhoto');
+      const gal = getEl('inputGalleryPhoto');
+      if (cam) cam.value = '';
+      if (gal) gal.value = '';
+      saveState();
+      closeModal('photoSheet');
+      toast('🗑️ Profile photo removed');
+    }
     // ===================== PROFILE PHOTO =====================
     function handlePhotoUpload(e) {
       const file = e.target.files?.[0]; if (!file) return;
