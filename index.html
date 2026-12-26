@@ -52,6 +52,26 @@
   <!-- Hidden File Inputs for Profile Photo -->
   <input id="inputCameraPhoto" type="file" accept="image/*" capture="user" class="hidden" onchange="handlePhotoUpload(event)" />
   <input id="inputGalleryPhoto" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+  function removeProfilePhoto() {
+  // 1. Saved photo delete karein
+  localStorage.removeItem('profilePhoto');
+
+  // 2. Photo ko default icon/blank par reset karein
+  const imgs = document.querySelectorAll('img');
+  imgs.forEach(img => {
+    if (img.id.toLowerCase().includes('profile') || img.alt.toLowerCase().includes('profile')) {
+      img.src = ''; // Agar koi default photo hai toh uska naam yahan daalein
+    }
+  });
+
+  // 3. Remove button chhupa dein aur file input reset karein
+  const btn = document.getElementById('removePhotoBtn');
+  if (btn) btn.style.display = 'none';
+  const cam = document.getElementById('inputCameraPhoto');
+  const gal = document.getElementById('inputGalleryPhoto');
+  if (cam) cam.value = '';
+  if (gal) gal.value = '';
+}
 
   <!-- Mobile-First App Shell -->
   <div class="relative w-full h-screen sm:w-[440px] sm:h-[880px] sm:max-h-[96vh] bg-appBg sm:rounded-[38px] sm:border-[7px] sm:border-borderDark shadow-[0_25px_80px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col">
