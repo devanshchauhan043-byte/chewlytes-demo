@@ -1289,10 +1289,34 @@ function removeProfilePhoto() {
         ${coinDisc ? `<div class="flex justify-between text-amberGold"><span>Coins Redeemed (100)</span><span>-₹${coinDisc}</span></div>` : ''}
         <div class="flex justify-between font-black text-white pt-1.5 border-t border-borderDark"><span>Total Payable</span><span>₹${total}</span></div>
       `;
-    }
-    function fillGpsAddress(inputId) {
-      setVal(inputId, `GPS Verified • Near ${state.city} City Center, India`);
-      toast('📍 Precise GPS location added!');
+  function fillGpsAddress(inputId) {
+      if (!navigator.geolocation) {
+        return toast('GPS aapke browser mein supported nahi hai');
+      }
+      toast('📍 Current GPS location fetch ho rahi hai...');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          try {
+            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`);
+            const data = await res.json();
+            const addr = data.display_name || `Lat: ${lat.toFixed(5)}, Lon: ${lon.toFixed(5)}`;
+            setVal(inputId, addr);
+            state.savedAddress = addr;
+            saveState();
+            toast('📍 Real GPS address added!');
+          } catch (e) {
+            const fallback = `GPS: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+            setVal(inputId, fallback);
+            toast('📍 GPS coordinates added!');
+          }
+        },
+        () => {
+          toast('⚠️ Location permission Allow karein ya phone GPS ON karein');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
     }
     function placeOrder() {
       if (!state.cart.length) return toast('Add at least 1 bottle to cart');
