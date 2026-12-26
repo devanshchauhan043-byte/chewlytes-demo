@@ -1243,10 +1243,21 @@ function removeProfilePhoto() {
       saveState(); renderCartDrawer();
     }
     function openCartDrawer() { renderCartDrawer(); openModal('cartDrawer'); }
-    function applyPromo() {
+   function applyPromo() {
       const code = (getEl('promoInput')?.value || '').trim().toUpperCase();
+      const sankrantiLive = isMakarSankrantiLive();
+
+      if (code === 'SANKRANTI27' && !sankrantiLive) {
+        return toast('SANKRANTI27 14 January 2027 se valid hoga! Abhi NEWYEAR2027 use karein.');
+      }
+      if (code === 'NEWYEAR2027' && sankrantiLive) {
+        return toast('NEWYEAR2027 expire ho chuka hai! Ab SANKRANTI27 (20% OFF) use karein.');
+      }
+
       const promo = PROMO_MAP[code];
-      if (!promo) return toast('Invalid code (try NEWYEAR2027 / SANKRANTI27)');
+      if (!promo) {
+        return toast(`Invalid code! Use ${sankrantiLive ? 'SANKRANTI27' : 'NEWYEAR2027'}`);
+      }
       state.appliedPromo = promo; saveState(); renderCartDrawer(); toast(`Applied ${promo.code} (${promo.discountPct}% OFF)!`);
     }
     function getCartTotals() {
