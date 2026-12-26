@@ -1288,8 +1288,9 @@ function removeProfilePhoto() {
         ${promoDisc ? `<div class="flex justify-between text-lime"><span>Promo (${state.appliedPromo.code})</span><span>-₹${promoDisc}</span></div>` : ''}
         ${coinDisc ? `<div class="flex justify-between text-amberGold"><span>Coins Redeemed (100)</span><span>-₹${coinDisc}</span></div>` : ''}
         <div class="flex justify-between font-black text-white pt-1.5 border-t border-borderDark"><span>Total Payable</span><span>₹${total}</span></div>
-      `;
-  function fillGpsAddress(inputId) {
+     `;
+    }
+    function fillGpsAddress(inputId) {
       if (!navigator.geolocation) {
         return toast('GPS aapke browser mein supported nahi hai');
       }
