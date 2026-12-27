@@ -678,7 +678,23 @@
     </div>
 
   </div>
-
+<!-- ==================== MODAL: COACH OTP VERIFICATION ==================== -->
+    <div id="coachOtpModal" class="hidden absolute inset-0 z-[95] bg-black/85 backdrop-blur-sm flex items-center justify-center p-5">
+      <div class="fade-in w-full max-w-[340px] bg-cardBg border-2 border-lime/60 rounded-3xl p-5 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[10px] font-black uppercase tracking-wider text-lime">Restricted Access</p>
+            <h3 class="text-base font-black">Coach Verification</h3>
+          </div>
+          <button type="button" onclick="closeModal('coachOtpModal')" class="w-7 h-7 rounded-full bg-white/10 text-xs font-bold">✕</button>
+        </div>
+        <p class="text-xs text-slate-300">Coach portal open karne ke liye 4-digit OTP enter karein.</p>
+        <form onsubmit="verifyCoachOtp(event)" class="space-y-3">
+          <input id="coachGateOtpInput" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" class="w-full bg-appBg border border-borderDark rounded-xl px-3 py-3 text-center text-lg font-black tracking-[0.5em] outline-none focus:border-lime" />
+          <button type="submit" class="w-full py-3 rounded-2xl bg-lime text-appBg font-extrabold text-xs active:scale-[0.98] transition">Verify &amp; Open Coach</button>
+        </form>
+      </div>
+    </div>
   <script>
     // ===================== SAFE DOM HELPERS =====================
     function getEl(id) { return document.getElementById(id); }
