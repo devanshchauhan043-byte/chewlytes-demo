@@ -989,12 +989,29 @@
       }
     }
 
-    function sendDemoOtp() {
-      generatedOtp = String(Math.floor(1000 + Math.random() * 9000));
-      setTxt('otpHint', `Demo OTP sent! Use: ${generatedOtp}`);
-      toast(`OTP sent! Use: ${generatedOtp}`);
-    }
+   let lastOtpSentPhone = '';
+let sendingRealOtp = false;
 
+async function sendDemoOtp() {
+  const phone = (getEl('authPhoneInput')?.value || '').replace(/\D/g, '');
+  if (phone.length !== 10) return toast('10-digit phone number daalein');
+  if (sendingRealOtp) return;
+
+  sendingRealOtp = true;
+  generatedOtp = 'FIREBASE';
+  setTxt('otpHint', 'Phone par SMS OTP bhej ja raha hai...');
+  try {
+    await sendRealPhoneOtp(phone);
+    lastOtpSentPhone = phone;
+    setTxt('otpHint', `SMS OTP sent to +91 ${phone}. 6-digit code daalein.`);
+  } catch (err) {
+    generatedOtp = null;
+    setTxt('otpHint', err?.message || 'OTP send fail hua');
+    toast(err?.message || 'OTP bhejne mein error aaya');
+  } finally {
+    sendingRealOtp = false;
+  }
+}
     function showWelcomeBanner(name) {
       setTxt('welcomeBannerText', `Welcome, ${name}!`);
       getEl('welcomeBanner')?.classList.remove('hidden');
