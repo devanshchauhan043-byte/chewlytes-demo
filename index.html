@@ -1028,7 +1028,49 @@
       state.user = { name: 'Devansh Chauhan', phone: '+91 98765 43210', email: 'devansh@chewlytes.in' };
       saveState(); applyAuthUI(); showWelcomeBanner(state.user.name); setCoachRole('user');
     }
+// ==================== FIREBASE REAL PHONE OTP ====================
+const CHEWLYTES_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC30OkyY3P-IQw-vbY9E1ZWS6DswHKqSSs",
+  authDomain: "chewlytes-auth.firebaseapp.com",
+  projectId: "chewlytes-auth",
+  storageBucket: "chewlytes-auth.firebasestorage.app",
+  messagingSenderId: "221092463195",
+  appId: "1:221092463195:web:62a15e8bad57358958b57e",
+  measurementId: "G-VWM73W5G8P"
+};
 
+if (!firebase.apps.length) {
+  firebase.initializeApp(CHEWLYTES_FIREBASE_CONFIG);
+}
+if (typeof firebase.analytics === 'function') {
+  try { firebase.analytics(); } catch (e) {}
+}
+
+let phoneConfirmationResult = null;
+let recaptchaVerifier = null;
+
+function normalizeIndianPhone(raw) {
+  const digits = (raw || '').replace(/\D/g, '');
+  if (digits.length === 10) return '+91' + digits;
+  if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+  return raw.startsWith('+') ? raw.trim() : '+' + digits;
+}
+
+async function sendRealPhoneOtp(rawPhone) {
+  const phoneNumber = normalizeIndianPhone(rawPhone);
+  const auth = firebase.auth();
+  if (!recaptchaVerifier) {
+    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', { size: 'invisible' });
+  }
+  phoneConfirmationResult = await auth.signInWithPhoneNumber(phoneNumber, recaptchaVerifier);
+  toast('Phone par real OTP bhej diya gaya hai!');
+}
+
+async function verifyRealPhoneOtp(otpCode) {
+  if (!phoneConfirmationResult) return toast('Pehle Send OTP dabayein');
+  const cred = await phoneConfirmationResult.confirm(String(otpCode).trim());
+  return cred.user;
+}
     const COACH_ACCESS_CODE = '7252';
 let coachOtpVerified = false;
 
