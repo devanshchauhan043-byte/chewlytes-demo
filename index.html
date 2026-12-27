@@ -1026,11 +1026,43 @@
       saveState(); applyAuthUI(); showWelcomeBanner(state.user.name); setCoachRole('user');
     }
 
-    function quickCoachLogin() {
-      state.role = 'coach';
-      state.user = { name: 'Coach Rohan Negi', phone: '+91 98765 00111', email: 'coach@chewlytes.in' };
-      saveState(); applyAuthUI(); showWelcomeBanner(state.user.name); switchTab('coach'); setCoachRole('coach');
-    }
+    const COACH_ACCESS_CODE = '7252';
+let coachOtpVerified = false;
+
+function openCoachOtpModal() {
+  coachOtpVerified = false;
+  setVal('coachGateOtpInput', '');
+  openModal('coachOtpModal');
+  setTimeout(() => getEl('coachGateOtpInput')?.focus(), 100);
+}
+
+function verifyCoachOtp(e) {
+  e.preventDefault();
+  const entered = (getEl('coachGateOtpInput')?.value || '').trim();
+  if (entered !== COACH_ACCESS_CODE) {
+    coachOtpVerified = false;
+    setVal('coachGateOtpInput', '');
+    return toast('Invalid OTP! Coach access denied.');
+  }
+  coachOtpVerified = true;
+  closeModal('coachOtpModal');
+  completeCoachLogin();
+}
+
+function completeCoachLogin() {
+  if (!coachOtpVerified) return toast('OTP verification required');
+  state.role = 'coach';
+  state.user = { name: 'Coach Rohan Negi', phone: '+91 98765 00111', email: 'coach@chewlytes.in' };
+  saveState();
+  applyAuthUI();
+  showWelcomeBanner(state.user.name);
+  switchTab('coach');
+  setCoachRole('coach');
+}
+
+function quickCoachLogin() {
+  openCoachOtpModal();
+}
 
     function logoutUser() {
       state.user = null; state.role = 'user'; generatedOtp = null;
