@@ -1711,6 +1711,23 @@ function removeProfilePhoto() {
       renderCoachDirectory();
       renderSelectedCoachProfile();
       updateWeightTable(state.weightKg);
+      const qrBase = 'https://devanshchauhan043-byte.github.io/chewlytes-demo/?qr=';
+      if (window.QRCode) {
+        const nBox = getEl('qr-nimbu'), kBox = getEl('qr-kala'), oBox = getEl('qr-orange');
+        if (nBox && !nBox.querySelector('canvas,img')) new QRCode(nBox, { text: qrBase + 'CHW-NIMBU-2026', width: 88, height: 88 });
+        if (kBox && !kBox.querySelector('canvas,img')) new QRCode(kBox, { text: qrBase + 'CHW-KALA-2026', width: 88, height: 88 });
+        if (oBox && !oBox.querySelector('canvas,img')) new QRCode(oBox, { text: qrBase + 'CHW-ORANGE-2026', width: 88, height: 88 });
+      }
+      const qrParam = new URLSearchParams(window.location.search).get('qr')?.toUpperCase();
+      if (qrParam && QR_FLAVOURS[qrParam]) {
+        if (!state.user) {
+          state.role = 'user';
+          state.user = { name: 'Devansh Chauhan', phone: '+91 98765 43210', email: 'devansh@chewlytes.in' };
+          saveState();
+          applyAuthUI();
+        }
+        setTimeout(() => openQrUnlock(qrParam), 300);
+      }
     });
   </script>
 </body>
