@@ -1065,7 +1065,7 @@ function quickCoachLogin() {
 }
 
     function logoutUser() {
-      state.user = null; state.role = 'user'; generatedOtp = null;
+      state.user = null; state.role = 'user'; generatedOtp = null; coachOtpVerified = false;
       getEl('welcomeBanner')?.classList.add('hidden');
       getEl('expiryBanner')?.classList.add('hidden');
       saveState(); applyAuthUI(); toast('Logged out');
