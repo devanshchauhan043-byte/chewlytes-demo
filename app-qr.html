@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChewLytes App QR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <style>
+    body { background: #0A0E17; color: #fff; font-family: system-ui, -apple-system, sans-serif; }
+    #app-qr img, #app-qr canvas { margin: 0 auto; display: block; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+  <div class="bg-[#131926] border-2 border-[#A3FF12]/60 rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+    <div>
+      <span class="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#A3FF12]/15 text-[#A3FF12]">Official App Link</span>
+      <h1 class="text-xl font-black mt-2">Chew<span class="text-[#A3FF12]">Lytes</span> App</h1>
+      <p class="text-[11px] text-slate-400 mt-0.5">Scan with Phone Camera or Google Lens</p>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl mx-auto inline-block" id="app-qr"></div>
+
+    <div class="space-y-2">
+      <button onclick="downloadAppQr()" class="w-full py-2.5 rounded-xl bg-[#A3FF12] text-[#0A0E17] text-xs font-black">Download QR (PNG)</button>
+      <button onclick="copyLink(this)" class="w-full py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-bold hover:bg-white/20">Copy App Link</button>
+    </div>
+  </div>
+
+  <script>
+    const APP_URL = 'https://devanshchauhan043-byte.github.io/chewlytes-demo/';
+    new QRCode(document.getElementById('app-qr'), {
+      text: APP_URL,
+      width: 200,
+      height: 200,
+      colorDark: '#000000',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+
+    function downloadAppQr() {
+      const box = document.getElementById('app-qr');
+      const canvas = box.querySelector('canvas');
+      const img = box.querySelector('img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'chewlytes-app-qr.png';
+      a.click();
+    }
+
+    function copyLink(btn) {
+      navigator.clipboard?.writeText(APP_URL);
+      const old = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = old, 1500);
+    }
+  </script>
+</body>
+</html>
